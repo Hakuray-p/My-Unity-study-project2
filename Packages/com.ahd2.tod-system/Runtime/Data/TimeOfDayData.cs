@@ -1,10 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-#if UNITY_EDITOR
-using UnityEditor;
-using UnityEditor.ProjectWindowCallback;
-#endif
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -15,30 +11,13 @@ namespace AHD2TimeOfDay
     public class TimeOfDayData : ScriptableObject
     {
 #if UNITY_EDITOR
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Performance", "CA1812")]
-        internal class CreateTimeOfDayDataAsset : EndNameEditAction
-        {
-            public override void Action(int instanceId, string pathName, string resourceFile)
-            {
-                var instance = CreateInstance<TimeOfDayData>();
-                AssetDatabase.CreateAsset(instance, pathName);
-                ResourceReloader.ReloadAllNullIn(instance, "Packages/com.ahd2.tod-system");
-                Selection.activeObject = instance;
-            }
-        }
-
-        [MenuItem("Assets/Create/AHD2TODSystem/TimeOfDay Data", priority = CoreUtils.Sections.section5 + CoreUtils.Priorities.assetsCreateRenderingMenuPriority)]
-        static void CreatePostProcessData()
-        {
-            ProjectWindowUtil.StartNameEditingIfProjectWindowExists(0, CreateInstance<CreateTimeOfDayDataAsset>(), "TimeOfDayData.asset", null, null);
-        }
+        // Editor 程序集在加载时注册。运行时 asmdef 不能引用 UnityEditor。
+        internal static Func<TimeOfDayData> LoadDefault;
 
         internal static TimeOfDayData GetDefaultTimeOfDayData()
         {
-            var path = System.IO.Path.Combine("Packages/com.ahd2.tod-system", "Runtime/Data/TimeOfDayData.asset");
-            return AssetDatabase.LoadAssetAtPath<TimeOfDayData>(path);
+            return LoadDefault != null ? LoadDefault() : null;
         }
-
 #endif
 
         [Serializable, ReloadGroup]

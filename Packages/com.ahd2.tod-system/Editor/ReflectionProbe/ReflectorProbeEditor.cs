@@ -130,4 +130,15 @@ namespace AHD2TimeOfDay
         {
         }
     }
+
+    [InitializeOnLoad]
+    static class ReflectorProbeEditorHooks
+    {
+        static ReflectorProbeEditorHooks()
+        {
+            ReflectorProbe.IsFrameDebuggerEnabled = () => FrameDebugger.enabled;
+            ReflectorProbe.CollapseInspector = target =>
+                UnityEditorInternal.InternalEditorUtility.SetIsInspectorExpanded(target, false);
+        }
+    }
 }

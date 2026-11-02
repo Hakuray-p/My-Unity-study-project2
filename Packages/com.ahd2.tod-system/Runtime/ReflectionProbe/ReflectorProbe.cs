@@ -3,7 +3,6 @@ using System.Linq;
 using System.Reflection;
 using Unity.Collections;
 using Unity.Mathematics;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -20,6 +19,12 @@ namespace AHD2TimeOfDay
         }
 
         private static Camera renderCamera;
+
+#if UNITY_EDITOR
+        // Editor 程序集注册。运行时 asmdef 不能引用 UnityEditor / UnityEditorInternal。
+        internal static System.Func<bool> IsFrameDebuggerEnabled;
+        internal static System.Action<UnityEngine.Object> CollapseInspector;
+#endif
 
         private static Material mirror = null;
 
@@ -118,7 +123,8 @@ namespace AHD2TimeOfDay
             }
 
 #if UNITY_EDITOR
-            UnityEditorInternal.InternalEditorUtility.SetIsInspectorExpanded(probe, false);
+            if (CollapseInspector != null)
+                CollapseInspector(probe);
 #endif
         }
         ProfilingSampler m_ProfilingSampler = new ProfilingSampler("RenderIBL");
@@ -158,7 +164,7 @@ namespace AHD2TimeOfDay
 #if UNITY_EDITOR
             //防止framedebug因为异步操作频繁抖动
             // 检测编辑器是否暂停
-            if (FrameDebugger.enabled)
+            if (IsFrameDebuggerEnabled != null && IsFrameDebuggerEnabled())
             {
                 // 暂停时停止异步操作
                 AsyncGPUReadback.WaitAllRequests(); // 等待所有异步操作完成
