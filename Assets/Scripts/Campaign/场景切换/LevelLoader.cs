@@ -10,7 +10,7 @@ public class LevelLoader : MonoBehaviour
     public float transitionTime = 2f; // 等动画播完的时间
     static bool playRevealOnStart; // 标记新场景进入时要播遮罩拉开
 
-    // 进入新场景时把遮罩拉开
+    // 进入新场景时把遮罩拉开。商店恢复会立刻把时间暂停，拉开必须不受 timeScale 影响。
     void Start()
     {
         if (!playRevealOnStart)
@@ -19,7 +19,15 @@ public class LevelLoader : MonoBehaviour
         }
 
         playRevealOnStart = false;
-        wipe.Play("My Wipe Reveal");
+        PlayUnscaled(wipe, "My Wipe Reveal");
+    }
+
+    // 从盖住画面的第一帧开始播放。暂停时仍要走完，否则遮罩会停在屏幕上。
+    private static void PlayUnscaled(Animator animator, string stateName)
+    {
+        if (animator == null) return;
+        animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        animator.Play(stateName);
     }
 
     // 播转场动画，动画播完再加载目标场景

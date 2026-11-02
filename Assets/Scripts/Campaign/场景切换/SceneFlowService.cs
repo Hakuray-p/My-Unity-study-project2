@@ -100,10 +100,9 @@ public static class SceneFlowService
     /// <summary>
     /// 从卡牌预览场景返回商店所在城市。
     /// </summary>
-    // 从预览返回商店所在城市，这条线不播转场
+    // 播转场回城。商店页签和滚动位置要留给城市场景消费，不能在跳转前清掉。
     public static void ReturnFromCardPreview()
     {
-        hasShopRestoreState = false;
         hasCardPreviewRequest = false;
         Time.timeScale = 1f;
         LoadScene("One_City_DAY");
