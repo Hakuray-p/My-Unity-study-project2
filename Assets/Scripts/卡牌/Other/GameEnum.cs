@@ -33,13 +33,13 @@ public enum EffectType
     DealDamageToRandomEnemy = 13,
     DamageAllEnemy = 14,
     BuffEnemy = 15,
-    HeallRandomAllies = 16,
-    SlienceEnemy = 17,
+    HealRandomAllies = 16,
+    SilenceEnemy = 17,
     OtherBackHand = 18,  // 其他干员返回手牌
-    DigMumber = 19,
-    DestoryEnemy = 20,
-    SearchMumberCostUp = 21,// 检索1名干员，费用x以上
-    SearchMumberTrigger = 23, // 检索一名带有某触发条件的干员
+    DigNumber = 19,
+    DestroyEnemy = 20,
+    SearchNumberCostUp = 21,// 检索1名干员，费用x以上
+    SearchNumberTrigger = 23, // 检索一名带有某触发条件的干员
     Revive = 25, // 复活
     AddCost = 26,// 增加费用
     BackHandAddCost = 27,// 返回手牌并增加费用
@@ -63,7 +63,7 @@ public enum PassiveType
 // 卡牌类型
 public enum CardType
 {
-    MUMBER = 1,   // 角色卡
+    Number = 1,   // 角色卡
     SPELL = 2,    // 法术卡
 }
 
@@ -71,11 +71,11 @@ public enum CardType
 public enum ConditionType
 {
     None = 0,
-    TwoMumber = 1,
+    TwoNumber = 1,
     ThreeMoreHand = 2, // 手牌数大于等于3
     HasEnemy = 4,// 有任何敌人存在
     HasAlly = 5,// 有任何友军存在
-    HasDiedMumber = 6, // 墓地有干员
+    HasDiedNumber = 6, // 墓地有干员
 }
 
 // 卡牌当前所在区域

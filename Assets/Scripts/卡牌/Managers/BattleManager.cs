@@ -91,7 +91,7 @@ public class BattleManager : MonoBehaviour
             if (teaching) deck = player.isMainPlayer ? Tutorial.data.playerDeck : Tutorial.data.enemyDeck;
             player.Init(deck, true, !teaching);
             // 抽初始手牌
-            DrawCard(player, player == firstPlayer ? Mathf.Max(0, GameConst.initalHands - 1) : GameConst.initalHands);
+            DrawCard(player, player == firstPlayer ? Mathf.Max(0, GameConst.initialHands - 1) : GameConst.initialHands);
         }
 
         // 随机决定先手，先手方第一回合仍然正常抽牌
@@ -148,12 +148,12 @@ public class BattleManager : MonoBehaviour
             {
                 cardId = card.cardData.index,
                 state = card.cardState,
-                attack = card.mumberAtk,
-                health = card.mumberHp,
-                healthMax = card.mumberHpMax,
+                attack = card.numberAtk,
+                health = card.numberHp,
+                healthMax = card.numberHpMax,
                 ableAttack = card.ableAttack,
                 ableCast = card.ableCast,
-                silenced = card.isSlience
+                silenced = card.isSilence
             });
         }
     }
@@ -188,12 +188,12 @@ public class BattleManager : MonoBehaviour
             {
                 CardController card = player.CreateRuntimeCard(cardSnapshot.cardId, cardSnapshot.state);
                 if (card == null) continue;
-                card.mumberAtk = cardSnapshot.attack;
-                card.mumberHp = cardSnapshot.health;
-                card.mumberHpMax = cardSnapshot.healthMax;
+                card.numberAtk = cardSnapshot.attack;
+                card.numberHp = cardSnapshot.health;
+                card.numberHpMax = cardSnapshot.healthMax;
                 card.ableAttack = cardSnapshot.ableAttack;
                 card.ableCast = cardSnapshot.ableCast;
-                card.isSlience = cardSnapshot.silenced;
+                card.isSilence = cardSnapshot.silenced;
                 if (card.cardDisplay != null)
                 {
                     card.cardDisplay.ShowBack(cardSnapshot.state == CardState.Deck ||
@@ -284,12 +284,12 @@ public class BattleManager : MonoBehaviour
         // 攻击目标判定逻辑
         // 如果目标有守护则可以攻击
         if (target.cardData.passiveType == PassiveType.Guard &&
-            !target.isSlience) return true;
+            !target.isSilence) return true;
         if (target.player.field.cards == null) return true;
         foreach (var enemyCard in target.player.field.cards)
         {
             if (enemyCard != null && enemyCard.cardData != null && enemyCard.cardData.passiveType == PassiveType.Guard &&
-               !enemyCard.isSlience)
+               !enemyCard.isSilence)
             {
                 return false; // 如果有其他守护则不能攻击
             }
@@ -307,7 +307,7 @@ public class BattleManager : MonoBehaviour
         foreach (var enemyCard in player.field.cards)
         {
             if (enemyCard != null && enemyCard.cardData != null && enemyCard.cardData.passiveType == PassiveType.Guard &&
-               !enemyCard.isSlience)
+               !enemyCard.isSilence)
             {
                 return false; // 如果有其他守护则不能攻击
             }
@@ -327,8 +327,8 @@ public class BattleManager : MonoBehaviour
             .SetLoops(2, LoopType.Yoyo).SetEase(Ease.InExpo)
             .OnComplete(() =>
             {
-                int atkValue = attacker.mumberAtk;
-                int backAtkValue = target.mumberAtk;
+                int atkValue = attacker.numberAtk;
+                int backAtkValue = target.numberAtk;
                 if (attacker.cardData.passiveType == PassiveType.Swingle && target.player != null && target.player.field != null)// 处理横扫效果
                 {
                     List<CardController> neighborCards = target.player.field.GetNeighborCards(target);
@@ -376,7 +376,7 @@ public class BattleManager : MonoBehaviour
             .SetLoops(2, LoopType.Yoyo).SetEase(Ease.InExpo)
             .OnComplete(() =>
             {
-                player.TakeDamage(attacker.mumberAtk);
+                player.TakeDamage(attacker.numberAtk);
                 if (player.playerHealth <= 0)
                 {
                     // 触发游戏结束，显示胜负
@@ -391,20 +391,20 @@ public class BattleManager : MonoBehaviour
     }
 
     // 干员阵亡，送进墓地并触发退场效果
-    public void MumberDied(CardController mumber)
+    public void NumberDied(CardController number)
     {
         NoteAction();
         // 送入墓地，并触发退场效果
-        EM.TriggerCardEffect(TriggerType.Died, mumber);
-        PlayerController player = mumber.player;
-        mumber.cardState = CardState.Graveyard;
-        mumber.Init(mumber.cardData, mumber.player);
-        player.field.RemoveCard(mumber);
-        player.graveCards.Add(mumber);
-        mumber.transform.parent = player.gravePos;
-        mumber.transform.DOLocalMove(Vector3.zero, 0.5f);
-        mumber.transform.localRotation = Quaternion.identity;
-        mumber.cardDisplay.ShowBack(false);
+        EM.TriggerCardEffect(TriggerType.Died, number);
+        PlayerController player = number.player;
+        number.cardState = CardState.Graveyard;
+        number.Init(number.cardData, number.player);
+        player.field.RemoveCard(number);
+        player.graveCards.Add(number);
+        number.transform.parent = player.gravePos;
+        number.transform.DOLocalMove(Vector3.zero, 0.5f);
+        number.transform.localRotation = Quaternion.identity;
+        number.cardDisplay.ShowBack(false);
         if (GM.Ins != null && GM.Ins.AM != null) GM.Ins.AM.PlayAudio(AudioType.Destroy);
         SaveCurrentSnapshot();
     }

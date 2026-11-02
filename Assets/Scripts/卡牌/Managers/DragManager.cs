@@ -155,7 +155,7 @@ public class DragManager : MonoBehaviour
                 if (target != null && target.player == releasedCard.player)
                 {
                     //Debug.Log("检测到召唤区域");
-                    if (releasedCard.cardData.cardType == CardType.MUMBER)
+                    if (releasedCard.cardData.cardType == CardType.Number)
                     {
                         // 召唤判定
                         if (GM.Ins.BM.CheckSummonCondition(releasedCard))

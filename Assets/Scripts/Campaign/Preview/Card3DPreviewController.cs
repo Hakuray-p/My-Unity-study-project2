@@ -252,9 +252,9 @@ public sealed class Card3DPreviewController : MonoBehaviour
         }
         if (cardDisplay.atkText != null) cardDisplay.atkText.text = cardData.attack.ToString();
         if (cardDisplay.hpText != null) cardDisplay.hpText.text = cardData.health.ToString();
-        if (cardDisplay.mumberCardLayout != null) cardDisplay.mumberCardLayout.SetActive(cardData.cardType == CardType.MUMBER);
-        if (cardDisplay.atkText != null) cardDisplay.atkText.gameObject.SetActive(cardData.cardType == CardType.MUMBER);
-        if (cardDisplay.hpText != null) cardDisplay.hpText.gameObject.SetActive(cardData.cardType == CardType.MUMBER);
+        if (cardDisplay.numberCardLayout != null) cardDisplay.numberCardLayout.SetActive(cardData.cardType == CardType.Number);
+        if (cardDisplay.atkText != null) cardDisplay.atkText.gameObject.SetActive(cardData.cardType == CardType.Number);
+        if (cardDisplay.hpText != null) cardDisplay.hpText.gameObject.SetActive(cardData.cardType == CardType.Number);
         if (cardDisplay.front != null) cardDisplay.front.SetActive(true);
         if (cardDisplay.back != null) cardDisplay.back.SetActive(false);
     }

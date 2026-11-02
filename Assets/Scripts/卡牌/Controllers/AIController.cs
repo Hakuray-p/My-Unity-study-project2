@@ -58,7 +58,7 @@ public class AIController : PlayerController
         }
         foreach (var handCard in hands.handCards)
         {
-            if (handCard.cardData.cardType == CardType.MUMBER)
+            if (handCard.cardData.cardType == CardType.Number)
             {
                 if (GM.Ins.BM.CheckSummonCondition(handCard))
                 {

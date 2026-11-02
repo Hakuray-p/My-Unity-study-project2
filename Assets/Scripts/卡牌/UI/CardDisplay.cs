@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // 卡牌的显示组件，把卡牌数据写成界面文字和卡图
@@ -20,7 +21,8 @@ public class CardDisplay : MonoBehaviour
     public SpriteRenderer cardImage; // 卡图
     public GameObject back; // 背面节点
     public GameObject front; // 正面节点
-    public GameObject mumberCardLayout; // 干员卡专用布局
+    [FormerlySerializedAs("mumberCardLayout")]
+    public GameObject numberCardLayout; // 干员卡专用布局
     public GameObject spellCardLayout; // 法术卡专用布局
     public GameObject summonOutline; // 召唤边框
     public GameObject atkOutline; // 攻击边框
@@ -55,11 +57,11 @@ public class CardDisplay : MonoBehaviour
 
         // 根据卡牌类型显示不同的布局
         // 更新随从卡的战斗属性
-        if (cardController.cardData.cardType == CardType.MUMBER)
+        if (cardController.cardData.cardType == CardType.Number)
         {
-            if (atkText != null) { atkText.gameObject.SetActive(true); atkText.text = cardController.mumberAtk.ToString(); }
-            if (hpText != null) { hpText.gameObject.SetActive(true); hpText.text = cardController.mumberHp.ToString(); }
-            if (mumberCardLayout != null) mumberCardLayout.SetActive(true);
+            if (atkText != null) { atkText.gameObject.SetActive(true); atkText.text = cardController.numberAtk.ToString(); }
+            if (hpText != null) { hpText.gameObject.SetActive(true); hpText.text = cardController.numberHp.ToString(); }
+            if (numberCardLayout != null) numberCardLayout.SetActive(true);
             //spellCardLayout.SetActive(false);
         }
         // 如果是法术卡，可以在这里添加法术特有的显示逻辑
@@ -67,7 +69,7 @@ public class CardDisplay : MonoBehaviour
         {
             if (atkText != null) atkText.gameObject.SetActive(false);
             if (hpText != null) hpText.gameObject.SetActive(false);
-            if (mumberCardLayout != null) mumberCardLayout.SetActive(false);
+            if (numberCardLayout != null) numberCardLayout.SetActive(false);
             //spellCardLayout.SetActive(true);
         }
     }

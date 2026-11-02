@@ -43,11 +43,11 @@ public partial class EffectManager : MonoBehaviour
             , { EffectType.HealAlly, HealAlly }, { EffectType.EnemyBackHand, EnemyBackHand }
             , { EffectType.DealDamageToRandomEnemy, DealDamageToRandomEnemy }
             , { EffectType.DamageAllEnemy, DamageAllEnemy }, { EffectType.BuffEnemy, BuffEnemy }
-            , { EffectType.HeallRandomAllies, HeallRandomAllies }
-            , { EffectType.SlienceEnemy, SlienceEnemy }, { EffectType.OtherBackHand, OtherBackHand }
-            , { EffectType.DigMumber, DigMumber }, { EffectType.DestoryEnemy, DestoryEnemy }
-            , { EffectType.SearchMumberCostUp, SearchMumberCostUp }, { EffectType.HealPlayer, HealPlayer }
-            , { EffectType.SearchMumberTrigger, SearchMumberTrigger }
+            , { EffectType.HealRandomAllies, HealRandomAllies }
+            , { EffectType.SilenceEnemy, SilenceEnemy }, { EffectType.OtherBackHand, OtherBackHand }
+            , { EffectType.DigNumber, DigNumber }, { EffectType.DestroyEnemy, DestroyEnemy }
+            , { EffectType.SearchNumberCostUp, SearchNumberCostUp }, { EffectType.HealPlayer, HealPlayer }
+            , { EffectType.SearchNumberTrigger, SearchNumberTrigger }
             , { EffectType.Revive, Revive }
             , { EffectType.AddCost, AddCost }, { EffectType.BackHandAddCost, BackHandAddCost }
             , { EffectType.BuffLowHpAlly, BuffLowHpAlly }
@@ -87,7 +87,7 @@ public partial class EffectManager : MonoBehaviour
         {
             if (card != null && card.cardData != null && card.cardData.HasEffect(triggerType))
             {
-                if (card.isSlience) continue;
+                if (card.isSilence) continue;
                 EnqueueEffect(card, triggerType);
             }
         }
@@ -98,7 +98,7 @@ public partial class EffectManager : MonoBehaviour
     {
         if (card == null || card.cardData == null) return;
         if (!card.cardData.HasEffect(triggerType)) return;
-        if (card.isSlience) return;
+        if (card.isSilence) return;
         if (triggerType == TriggerType.Cast)
         {
             if (card.player.isMainPlayer && !GM.Ins.BM.Tutorial.Allows(TutorialAction.Ability, card)) return;
@@ -211,13 +211,13 @@ public partial class EffectManager : MonoBehaviour
             case EffectType.BuffSelf:
             case EffectType.BuffAlliesAll:
             case EffectType.DealDamageToRandomEnemy:
-            case EffectType.HeallRandomAllies:
+            case EffectType.HealRandomAllies:
             case EffectType.BuffEnemy:
             case EffectType.BuffLowHpAlly:
             case EffectType.DropAndDraw:
                 return count >= 2;
-            case EffectType.SearchMumberCostUp:
-            case EffectType.SearchMumberTrigger:
+            case EffectType.SearchNumberCostUp:
+            case EffectType.SearchNumberTrigger:
             case EffectType.BackHandAddCost:
             case EffectType.Draw:
             case EffectType.DamageAllEnemy:
@@ -377,7 +377,7 @@ public partial class EffectManager : MonoBehaviour
     }
 
     // 随机治疗若干个友军
-    private void HeallRandomAllies(CardController effectCard, CardEffect effect)
+    private void HealRandomAllies(CardController effectCard, CardEffect effect)
     {
         if (effect.effectValue.Length <= 1) return;
         int num = effect.effectValue[0];
@@ -494,16 +494,16 @@ public partial class EffectManager : MonoBehaviour
     private void BuffCard(CardController target, int addAtk, int addHp)
     {
         if (target.cardState != CardState.Field) return; // 只能buff场上的干员
-        target.mumberAtk += addAtk;
-        if (target.mumberAtk < 0)
+        target.numberAtk += addAtk;
+        if (target.numberAtk < 0)
         {
-            target.mumberAtk = 0;
+            target.numberAtk = 0;
         }
 
-        target.mumberHp += addHp;
-        if (target.mumberHp <= 0)
+        target.numberHp += addHp;
+        if (target.numberHp <= 0)
         {
-            GM.Ins.BM.MumberDied(target);
+            GM.Ins.BM.NumberDied(target);
         }
 
         target.cardDisplay.UpdateDisplay();

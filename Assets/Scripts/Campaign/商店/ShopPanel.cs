@@ -92,13 +92,13 @@ public sealed class ShopPanel
         rarityRButton = FindButtonByName(canvasObject, "R卡牌Button");
         raritySRButton = FindButtonByName(canvasObject, "SR卡牌Button");
         rarityURButton = FindButtonByName(canvasObject, "UR卡牌Button");
-        buyButton = FindButtonByName(canvasObject, "商店购买Buttom");
-        exitButton = FindButtonByName(canvasObject, "退出商店购买Buttom");
+        buyButton = FindButtonByName(canvasObject, "商店购买Button");
+        exitButton = FindButtonByName(canvasObject, "退出商店购买Button");
         goldText = FindTextByName(canvasObject, "金币数量Text (TMP)");
         nameText = FindTextByName(canvasObject, "此处为卡片物品的名字预览");
         effectText = FindTextByName(canvasObject, "此处为卡片效果描述Text");
         previewText = FindTextContainsName(canvasObject, "此处为预览整张3D卡详");
-        previewButton = FindButtonByName(canvasObject, "卡牌预览Buttom");
+        previewButton = FindButtonByName(canvasObject, "卡牌预览Button");
         previewRawImage = FindRawImageByName(canvasObject, "CardPreviewRawImage");
         previewCamera = FindSceneObject("ShopCardPreviewCamera")?.GetComponent<Camera>();
         previewModel = FindSceneObject("CarShopCardPreviewModel");

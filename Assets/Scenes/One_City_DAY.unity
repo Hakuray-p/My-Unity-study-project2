@@ -44282,7 +44282,7 @@ GameObject:
   - component: {fileID: 774680966}
   - component: {fileID: 774680965}
   m_Layer: 5
-  m_Name: "\u9000\u51FA\u5546\u5E97\u8D2D\u4E70Buttom"
+  m_Name: "\u9000\u51FA\u5546\u5E97\u8D2D\u4E70Button"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45683,7 +45683,7 @@ GameObject:
   - component: {fileID: 805936191}
   - component: {fileID: 805936190}
   m_Layer: 5
-  m_Name: "\u5361\u724C\u9884\u89C8Buttom"
+  m_Name: "\u5361\u724C\u9884\u89C8Button"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54648,7 +54648,7 @@ GameObject:
   - component: {fileID: 969056269}
   - component: {fileID: 969056268}
   m_Layer: 5
-  m_Name: "\u8D2D\u4E70\u7C7BButtom"
+  m_Name: "\u8D2D\u4E70\u7C7BButton"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115939,7 +115939,7 @@ GameObject:
   - component: {fileID: 1962462860}
   - component: {fileID: 1962462859}
   m_Layer: 5
-  m_Name: "\u5546\u5E97\u8D2D\u4E70Buttom"
+  m_Name: "\u5546\u5E97\u8D2D\u4E70Button"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

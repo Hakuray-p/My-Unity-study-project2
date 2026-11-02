@@ -1299,13 +1299,13 @@ MonoBehaviour:
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
   player: {fileID: 0}
-  mumberAtk: 0
-  mumberHp: 0
-  mumberHpMax: 0
+  numberAtk: 0
+  numberHp: 0
+  numberHpMax: 0
   ableAttack: 0
   cardState: 0
   cardDisplay: {fileID: 1244248567902408923}
-  isSlience: 0
+  isSilence: 0
 --- !u!114 &1244248567902408923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1326,7 +1326,7 @@ MonoBehaviour:
   cardImage: {fileID: 5906592434245331969}
   back: {fileID: 2031155484102292568}
   front: {fileID: 808485623079404176}
-  mumberCardLayout: {fileID: 4619728544003294378}
+  numberCardLayout: {fileID: 4619728544003294378}
   spellCardLayout: {fileID: 0}
   summonOutline: {fileID: 9136614698465689194}
   atkOutline: {fileID: 9033990435830489277}
@@ -1374,7 +1374,7 @@ GameObject:
   m_Component:
   - component: {fileID: 492548918360023657}
   m_Layer: 0
-  m_Name: mumberLayout
+  m_Name: numberLayout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

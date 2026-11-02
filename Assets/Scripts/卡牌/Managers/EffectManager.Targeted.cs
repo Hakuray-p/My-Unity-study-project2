@@ -68,7 +68,7 @@ public partial class EffectManager
     }
 
     // 选一个敌人直接消灭
-    private void DestoryEnemy(CardController effectCard, CardEffect effect)
+    private void DestroyEnemy(CardController effectCard, CardEffect effect)
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
@@ -85,7 +85,7 @@ public partial class EffectManager
         {
             foreach (var target in targetPack.cards)
             {
-                GM.Ins.BM.MumberDied(target);
+                GM.Ins.BM.NumberDied(target);
             }
 
             FinishStep();
@@ -93,7 +93,7 @@ public partial class EffectManager
     }
 
     // 选一个敌人沉默
-    private void SlienceEnemy(CardController effectCard, CardEffect effect)
+    private void SilenceEnemy(CardController effectCard, CardEffect effect)
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
@@ -109,7 +109,7 @@ public partial class EffectManager
         {
             foreach (var target in targetPack.cards)
             {
-                target.isSlience = true;
+                target.isSilence = true;
             }
 
             FinishStep();
@@ -214,7 +214,7 @@ public partial class EffectManager
     /// 从墓地选择干员返回手牌
     /// </summary>
     /// <param name="effectPack"></param>
-    private void DigMumber(CardController effectCard, CardEffect effect)
+    private void DigNumber(CardController effectCard, CardEffect effect)
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
@@ -222,7 +222,7 @@ public partial class EffectManager
         // 从墓地中选择
         foreach (var target in effectPlayer.graveCards)
         {
-            if (target.cardData.cardType == CardType.MUMBER)
+            if (target.cardData.cardType == CardType.Number)
             {
                 targetCards.Add(target);
                 target.cardDisplay.ShowSpecial(true);
@@ -257,7 +257,7 @@ public partial class EffectManager
         // 从墓地中选择
         foreach (var target in effectPlayer.graveCards)
         {
-            if (target.cardData.cardType == CardType.MUMBER)
+            if (target.cardData.cardType == CardType.Number)
             {
                 targetCards.Add(target);
                 target.cardDisplay.ShowSpecial(true);
@@ -309,7 +309,7 @@ public partial class EffectManager
     }
 
     // 从牌堆检索一张费用达标的干员加入手牌
-    private void SearchMumberCostUp(CardController effectCard, CardEffect effect)
+    private void SearchNumberCostUp(CardController effectCard, CardEffect effect)
     {
         if (effect.effectValue.Length <= 0) return;
         _isProcessingEffect = true;
@@ -319,7 +319,7 @@ public partial class EffectManager
         foreach (var target in effectPlayer.deckCards)
         {
             // 判定条件
-            if (target.cardData.cost >= costUp && target.cardData.cardType == CardType.MUMBER)
+            if (target.cardData.cost >= costUp && target.cardData.cardType == CardType.Number)
             {
                 targetCards.Add(target);
                 target.cardDisplay.ShowSpecial(true);
@@ -330,7 +330,7 @@ public partial class EffectManager
     }
 
     // 从牌堆检索一张指定触发时点的干员加入手牌
-    private void SearchMumberTrigger(CardController effectCard, CardEffect effect)
+    private void SearchNumberTrigger(CardController effectCard, CardEffect effect)
     {
         if (effect.effectValue.Length <= 0) return;
         _isProcessingEffect = true;
@@ -341,7 +341,7 @@ public partial class EffectManager
         {
             // 判定条件
             if (target.cardData.HasEffect(triggerType) &&
-                target.cardData.cardType == CardType.MUMBER)
+                target.cardData.cardType == CardType.Number)
             {
                 targetCards.Add(target);
                 target.cardDisplay.ShowSpecial(true);
@@ -417,7 +417,7 @@ public partial class EffectManager
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.field.cards)
         {
-            if (target.mumberHp <= 2)
+            if (target.numberHp <= 2)
             {
                 targetCards.Add(target);
                 target.cardDisplay.ShowSpecial(true);

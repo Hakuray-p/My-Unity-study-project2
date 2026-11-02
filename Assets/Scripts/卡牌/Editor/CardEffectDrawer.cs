@@ -81,9 +81,9 @@ public class CardEffectDrawer : PropertyDrawer
                 return new[] { "增加费用" };
             case EffectType.AddCostMax:
                 return new[] { "增加部署点上限" };
-            case EffectType.SearchMumberCostUp:
+            case EffectType.SearchNumberCostUp:
                 return new[] { "费用下限" };
-            case EffectType.SearchMumberTrigger:
+            case EffectType.SearchNumberTrigger:
                 return new[] { "检索的触发时点" };
             case EffectType.BuffSelf:
             case EffectType.BuffAlly:
@@ -95,7 +95,7 @@ public class CardEffectDrawer : PropertyDrawer
                 return new[] { "弃牌数", "抽牌数" };
             case EffectType.DealDamageToRandomEnemy:
                 return new[] { "数量", "伤害" };
-            case EffectType.HeallRandomAllies:
+            case EffectType.HealRandomAllies:
                 return new[] { "数量", "治疗量" };
             default:
                 return new string[0];
@@ -131,7 +131,7 @@ public class CardEffectDrawer : PropertyDrawer
         for (int i = 0; i < paramNames.Length; i++)
         {
             SerializedProperty element = valueProperty.GetArrayElementAtIndex(i);
-            element.intValue = effectType == EffectType.SearchMumberTrigger
+            element.intValue = effectType == EffectType.SearchNumberTrigger
                 ? EditorGUI.IntPopup(rect, paramNames[i], element.intValue, triggerLabels, triggerValues)
                 : EditorGUI.IntField(rect, paramNames[i], element.intValue);
             rect.y += step;

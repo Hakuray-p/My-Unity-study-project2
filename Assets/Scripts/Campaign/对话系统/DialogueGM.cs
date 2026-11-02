@@ -404,7 +404,7 @@ public sealed class DialogueGM : MonoBehaviour
     private static bool IsChallengeButtonName(string name) => name.Contains("挑战Button");
 
     // 按名字判断是不是商店按钮。
-    private static bool IsShopButtonName(string name) => name.Contains("购买类Buttom");
+    private static bool IsShopButtonName(string name) => name.Contains("购买类Button");
 
     // 按名字判断是不是事件按钮。
     private static bool IsEventButtonName(string name) => name.Contains("事件类Buttom");

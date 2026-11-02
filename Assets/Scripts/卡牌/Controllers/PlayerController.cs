@@ -78,8 +78,8 @@ public class PlayerController : MonoBehaviour
 
         UpdateCostUI();
 
-        playerHealthMax = GameConst.initalHealth;
-        playerHealth = GameConst.initalHealth;
+        playerHealthMax = GameConst.initialHealth;
+        playerHealth = GameConst.initialHealth;
         fatigueLevel = 0;
         UpdateHealthUI();
     }
@@ -176,7 +176,7 @@ public class PlayerController : MonoBehaviour
         if (field == null || field.cards == null) return;
         foreach (CardController card in field.cards)
         {
-            if (card.mumberAtk != 0)
+            if (card.numberAtk != 0)
             {
                 card.ableAttack = true;
             }

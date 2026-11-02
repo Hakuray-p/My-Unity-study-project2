@@ -24,7 +24,7 @@ public partial class EffectManager
     public bool CanCastCard(CardController effectCard)
     {
         if (effectCard == null || effectCard.cardData == null || effectCard.cardData.effects == null) return false;
-        if (effectCard.isSlience || !effectCard.ableCast) return false;
+        if (effectCard.isSilence || !effectCard.ableCast) return false;
         foreach (CardEffect effect in effectCard.cardData.effects)
         {
             if (effect.triggerType != TriggerType.Cast) continue;
@@ -42,7 +42,7 @@ public partial class EffectManager
         {
             case ConditionType.None:
                 break;
-            case ConditionType.TwoMumber:
+            case ConditionType.TwoNumber:
                 player = effectCard.player;
                 if (player.field.cards.Count != 2)
                 {
@@ -72,11 +72,11 @@ public partial class EffectManager
                 }
 
                 break;
-            case ConditionType.HasDiedMumber:
+            case ConditionType.HasDiedNumber:
                 player = effectCard.player;
                 foreach (var graveCard in player.graveCards)
                 {
-                    if (graveCard.cardData.cardType == CardType.MUMBER)
+                    if (graveCard.cardData.cardType == CardType.Number)
                     {
                         return true;
                     }
