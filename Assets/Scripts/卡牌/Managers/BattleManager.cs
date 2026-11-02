@@ -34,10 +34,14 @@ public class BattleManager : MonoBehaviour
     public bool IsSettled => !turnChangePending && !EM.IsProcessingEffect && !TM.IsSelecting && Time.time >= actionReadyAt; // 动作和目标选择是否已经结束
 
     public bool CanSafelyExit => !battleResolved && IsSettled;
+    private UIManager ui;
+    private CardListSO cardList;
 
     // 读取战斗上下文并开战
     public void Init()
     {
+        ui = GM.Ins.UM;
+        if (GM.Ins.DM != null) cardList = GM.Ins.DM.cardListSO;
         pauseGM.Initialize(null, SavePausedBattle, null);
         LaunchContext = CampaignSession.Instance.CreateBattleContext();
         if (LaunchContext != null)
@@ -231,7 +235,7 @@ public class BattleManager : MonoBehaviour
     {
         if (LaunchContext != null && LaunchContext.isTutorial && cardId == Tutorial.data.guardCard.index)
             return Tutorial.data.guardCard;
-        return GM.Ins.DM.cardListSO.GetData(cardId);
+        return cardList.GetData(cardId);
     }
 
     // 判断能不能召唤：场上没满且费用够
@@ -520,10 +524,10 @@ public class BattleManager : MonoBehaviour
         if (curPlayer == null || players.Count < 2) return;
         if (GM.Ins == null || GM.Ins.BM == null) return;
         turnChangePending = true;
-        GM.Ins.BM.EM.TriggerStartEnd(TriggerType.End, curPlayer.playerId);
+        EM.TriggerStartEnd(TriggerType.End, curPlayer.playerId);
         curPlayer.TurnEnd();
         string playrStr = curPlayer.isMainPlayer ? "我方" : "敌方";
-        GM.Ins.UM.turnPanel.ShowTurnChange($"{playrStr}回合结束");
+        ui.turnPanel.ShowTurnChange($"{playrStr}回合结束");
         GM.Ins.AM.PlayAudio(AudioType.NextTurn);
 
         DOVirtual.DelayedCall(2f, () => DiscardExcessHand(curPlayer, SwitchTurn));
@@ -571,8 +575,8 @@ public class BattleManager : MonoBehaviour
         NoteAction();
         turn++;
         string playrStr = curPlayer.isMainPlayer ? "我方" : "敌方";
-        GM.Ins.UM.turnPanel.ShowTurnChange($"{playrStr}回合开始");
-        GM.Ins.BM.EM.TriggerStartEnd(TriggerType.Start, curPlayer.playerId);
+        ui.turnPanel.ShowTurnChange($"{playrStr}回合开始");
+        EM.TriggerStartEnd(TriggerType.Start, curPlayer.playerId);
         SaveCurrentSnapshot();
         turnChangePending = false;
     }

@@ -28,17 +28,34 @@ public class TargetManager : MonoBehaviour
 
     private TargetPack _targetPack; // 已选中的目标
     private bool _callbackInvoked; // 回调是否已经触发过
+    private BattleManager battle;
+    private EffectManager effects;
+    private PracticeTutorialController tutorial;
+
+    private void OnEnable()
+    {
+        BindBattleServices();
+    }
+
+    private void BindBattleServices()
+    {
+        if (GM.Ins == null || GM.Ins.BM == null) return;
+        battle = GM.Ins.BM;
+        effects = battle.EM;
+        tutorial = battle.Tutorial;
+    }
 
     // 筛选条件 
     //private Func<CardController, bool> filterCondition;
     private void Update()
     {
+        BindBattleServices();
         if (Time.timeScale == 0f) return;
         if (_isViewing)
         {
             // 打开查看的那一下点击不算收起
             if (Time.frameCount > _viewFrame &&
-                (Input.GetMouseButtonDown(0) && !GM.Ins.BM.Tutorial.BlocksPointer || Input.GetKeyDown(KeyCode.Escape)))
+                (Input.GetMouseButtonDown(0) && !tutorial.BlocksPointer || Input.GetKeyDown(KeyCode.Escape)))
             {
                 CloseViewList();
             }
@@ -47,7 +64,7 @@ public class TargetManager : MonoBehaviour
 
         if (_isSelecting)
         {
-            if (Input.GetMouseButtonDown(0) && !GM.Ins.BM.Tutorial.BlocksPointer)
+            if (Input.GetMouseButtonDown(0) && !tutorial.BlocksPointer)
             {
                 // 射线检测卡牌
                 CheckCard();
@@ -105,25 +122,27 @@ public class TargetManager : MonoBehaviour
     // 收起查看列表，把卡放回原位并让相机回战斗视角
     public void CloseViewList()
     {
+        BindBattleServices();
         _isViewing = false;
         ViewClosedFrame = Time.frameCount;
         SelectFinish(false);
-        GM.Ins.BM.EM.ResetCamera();
-        GM.Ins.BM.NoteAction();
-        GM.Ins.BM.Tutorial.GraveClosed();
+        effects.ResetCamera();
+        battle.NoteAction();
+        tutorial.GraveClosed();
     }
 
     // 射线选中一张候选卡，选够就收尾
     public void CheckCard()
     {
         if (_callbackInvoked) return;
+        BindBattleServices();
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit))
         {
             CardController card = hit.collider.GetComponent<CardController>();
             if (_targetCards.Contains(card) && !_targetPack.cards.Contains(card) &&
-                GM.Ins.BM.Tutorial.Allows(TutorialAction.SelectTarget, card))
+                tutorial.Allows(TutorialAction.SelectTarget, card))
             {
                 _targetPack.cards.Add(card);
                 card.cardDisplay.ShowSpecial(false);
@@ -135,7 +154,7 @@ public class TargetManager : MonoBehaviour
                 SelectFinish(_finishShowBack);
                 _callbackInvoked = true;
                 _finishCallBack.Invoke(_targetPack);
-                GM.Ins.BM.Tutorial.ActionAccepted(TutorialAction.SelectTarget);
+                tutorial.ActionAccepted(TutorialAction.SelectTarget);
             }
         }
     }

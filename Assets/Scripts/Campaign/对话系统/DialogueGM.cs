@@ -20,15 +20,6 @@ public sealed class DialogueGM : MonoBehaviour
     private DialogueState dialogueState; // 当前事件对话处在哪个阶段
     private DialogueManager dialogueManager; // 当前场景共用的逐句文字播放器
 
-    // 事件对话当前处在哪个阶段。
-    private enum DialogueState
-    {
-        Normal, // 普通对话
-        EventPrompt, // 事件待接取
-        EventActive, // 事件进行中
-        EventResolved // 事件已完成
-    }
-
     public bool IsOpen => dialogueOpen; // 当前是否正在交谈
     public WorldInteractionActor NearbyActor { get; private set; } // 当前按 E 可以交谈的最近角色
 

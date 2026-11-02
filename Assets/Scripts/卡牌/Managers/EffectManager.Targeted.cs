@@ -17,9 +17,9 @@ public partial class EffectManager
     {
         _isProcessingEffect = true;
         if (!(effect.effectValue.Length > 0)) return;
-        int damage = effect.effectValue[0];
+        effect.Unpack(out int damage);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId); // 敌方玩家
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId); // 敌方玩家
         List<CardController> targetCards = new();
         foreach (var target in enemyPlayer.field.cards)
         {
@@ -27,7 +27,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -44,10 +44,9 @@ public partial class EffectManager
         _isProcessingEffect = true;
 
         if (!(effect.effectValue.Length > 1)) return;
-        int addAtk = effect.effectValue[0];
-        int addHp = effect.effectValue[1];
+        effect.Unpack(out int addAtk, out int addHp);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId);
         List<CardController> targetCards = new();
         foreach (var target in enemyPlayer.field.cards)
         {
@@ -56,7 +55,7 @@ public partial class EffectManager
         }
 
         Debug.Log("BuffEnemy选择目标");
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -72,7 +71,7 @@ public partial class EffectManager
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId);
         List<CardController> targetCards = new();
         foreach (var target in enemyPlayer.field.cards)
         {
@@ -81,11 +80,11 @@ public partial class EffectManager
         }
 
         Debug.Log("BuffEnemy选择目标");
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
-                GM.Ins.BM.NumberDied(target);
+                battle.NumberDied(target);
             }
 
             FinishStep();
@@ -97,7 +96,7 @@ public partial class EffectManager
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId);
         List<CardController> targetCards = new();
         foreach (var target in enemyPlayer.field.cards)
         {
@@ -105,7 +104,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -121,7 +120,7 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 0) return;
         _isProcessingEffect = true;
-        int heal = effect.effectValue[0];
+        effect.Unpack(out int heal);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.field.cards)
@@ -130,7 +129,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -147,7 +146,7 @@ public partial class EffectManager
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId);
         List<CardController> targetCards = new();
         foreach (var target in enemyPlayer.field.cards)
         {
@@ -155,7 +154,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -175,7 +174,7 @@ public partial class EffectManager
     {
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+        PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId);
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.field.cards)
         {
@@ -194,7 +193,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -229,7 +228,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.SelectFormList(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.SelectFormList(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -264,7 +263,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.SelectFormList(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.SelectFormList(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -286,8 +285,7 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 1) return;
         _isProcessingEffect = true;
-        int addAtk = effect.effectValue[0];
-        int addHp = effect.effectValue[1];
+        effect.Unpack(out int addAtk, out int addHp);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.field.cards)
@@ -297,7 +295,7 @@ public partial class EffectManager
         }
 
         Debug.Log("BuffEnemy选择目标");
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -313,7 +311,7 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 0) return;
         _isProcessingEffect = true;
-        int costUp = effect.effectValue[0];
+        effect.Unpack(out int costUp);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.deckCards)
@@ -326,7 +324,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.SelectFormList(effectPlayer, targetCards, 1, (targetPack) => RevealSearchedCard(effectPlayer, targetPack));
+        targets.SelectFormList(effectPlayer, targetCards, 1, (targetPack) => RevealSearchedCard(effectPlayer, targetPack));
     }
 
     // 从牌堆检索一张指定触发时点的干员加入手牌
@@ -334,7 +332,8 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 0) return;
         _isProcessingEffect = true;
-        TriggerType triggerType = (TriggerType)effect.effectValue[0];
+        effect.Unpack(out int triggerValue);
+        TriggerType triggerType = (TriggerType)triggerValue;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.deckCards)
@@ -348,7 +347,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.SelectFormList(effectPlayer, targetCards, 1, (targetPack) => RevealSearchedCard(effectPlayer, targetPack));
+        targets.SelectFormList(effectPlayer, targetCards, 1, (targetPack) => RevealSearchedCard(effectPlayer, targetPack));
     }
 
     // 把检索到的卡亮给对方看，看完再收进手牌
@@ -363,7 +362,7 @@ public partial class EffectManager
         CardController target = targetPack.cards[0];
         player.deckCards.Remove(target);
         string title = player.isMainPlayer ? "我方检索到的卡牌" : "对手检索到的卡牌";
-        GM.Ins.BM.TM.selectContainer.ShowReveal(target, title, () =>
+        targets.selectContainer.ShowReveal(target, title, () =>
         {
             player.hands.AddCard(target);
             target.cardState = CardState.Hand;
@@ -377,7 +376,7 @@ public partial class EffectManager
     private void BackHandAddCost(CardController effectCard, CardEffect effect)
     {
         if (effect.effectValue.Length <= 0) return;
-        int addCost = effect.effectValue[0];
+        effect.Unpack(out int addCost);
         _isProcessingEffect = true;
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
@@ -387,7 +386,7 @@ public partial class EffectManager
             target.cardDisplay.ShowSpecial(true);
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -411,8 +410,7 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 1) return;
         _isProcessingEffect = true;
-        int addAtk = effect.effectValue[0];
-        int addHp = effect.effectValue[1];
+        effect.Unpack(out int addAtk, out int addHp);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
         List<CardController> targetCards = new();
         foreach (var target in effectPlayer.field.cards)
@@ -425,7 +423,7 @@ public partial class EffectManager
         }
 
         Debug.Log("BuffEnemy选择目标");
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, 1, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -441,8 +439,7 @@ public partial class EffectManager
     {
         if (effect.effectValue.Length <= 1) return;
         _isProcessingEffect = true;
-        int dropNum = effect.effectValue[0];
-        int drawNum = effect.effectValue[1];
+        effect.Unpack(out int dropNum, out int drawNum);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
 
         List<CardController> targetCards = new();
@@ -455,7 +452,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, dropNum, (targetPack) =>
+        targets.StartSelectFieldCards(effectPlayer, targetCards, dropNum, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -468,7 +465,7 @@ public partial class EffectManager
                 target.cardDisplay.ShowBack(false);
             }
 
-            GM.Ins.BM.DrawCard(effectPlayer, drawNum);
+            battle.DrawCard(effectPlayer, drawNum);
 
             FinishStep();
         });

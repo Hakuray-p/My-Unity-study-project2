@@ -135,7 +135,7 @@ public sealed class CardHoloVisual : MonoBehaviour
     // 用当前档位的配置给卡图和卡框各套一遍光影
     private void ApplyProfile()
     {
-        CardHoloProfile.TierSettings settings = holoProfile != null
+        TierSettings settings = holoProfile != null
             ? holoProfile.GetSettings(holoTier)
             : GetDefaultSettings(holoTier);
 
@@ -146,7 +146,7 @@ public sealed class CardHoloVisual : MonoBehaviour
     }
 
     // 把一档参数写进某层材质，并区分卡图层和卡框层
-    private void ApplyProfile(Material runtimeMaterial, CardHoloProfile.TierSettings settings, float layerMode)
+    private void ApplyProfile(Material runtimeMaterial, TierSettings settings, float layerMode)
     {
         if (runtimeMaterial == null) return;
         runtimeMaterial.SetFloat(FrameIntensityId, settings.frameIntensity);
@@ -165,7 +165,7 @@ public sealed class CardHoloVisual : MonoBehaviour
     }
 
     // UR 卡按种子换一个色相，其他档位用配置里的虹彩色
-    private void ApplyColorVariant(Material runtimeMaterial, CardHoloProfile.TierSettings settings)
+    private void ApplyColorVariant(Material runtimeMaterial, TierSettings settings)
     {
         float hueOffset = 0f;
         Color rainbowTint = settings.rainbowTint;
@@ -208,7 +208,7 @@ public sealed class CardHoloVisual : MonoBehaviour
     }
 
     // 没有配置文件时退回各档的脚本默认值
-    private static CardHoloProfile.TierSettings GetDefaultSettings(CardHoloTier tier)
+    private static TierSettings GetDefaultSettings(CardHoloTier tier)
     {
         return tier switch
         {

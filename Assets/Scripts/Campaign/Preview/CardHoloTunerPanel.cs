@@ -28,7 +28,7 @@ public sealed class CardHoloTunerPanel : MonoBehaviour
     private CardHoloProfile holoProfile; // 光影配置资源
     private TMP_FontAsset panelFont; // 面板字体
     private CardHoloTier editingTier; // 当前编辑的光影档位
-    private CardHoloProfile.TierSettings editingSettings; // 当前档位的编辑副本
+    private TierSettings editingSettings; // 当前档位的编辑副本
     private readonly List<Image> tierButtonImages = new List<Image>(); // 档位页签底色
 
     private GameObject panelBody; // 面板主体

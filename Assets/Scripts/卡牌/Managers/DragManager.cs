@@ -13,10 +13,29 @@ public class DragManager : MonoBehaviour
     public GameObject attackAimIcon; // 攻击矄准图标
 
     public int mainPlayerId; // 主玩家编号
+    private BattleManager battle;
+    private TargetManager targets;
+    private EffectManager effects;
+    private PracticeTutorialController tutorial;
 
+    private void OnEnable()
+    {
+        BindBattleServices();
+    }
+
+    // 战斗对象在场景里是序列化好的，这里取一次，后面不再逐层去问 GM
+    private void BindBattleServices()
+    {
+        if (GM.Ins == null || GM.Ins.BM == null) return;
+        battle = GM.Ins.BM;
+        targets = battle.TM;
+        effects = battle.EM;
+        tutorial = battle.Tutorial;
+    }
 
     void Update()
     {
+        BindBattleServices();
         if (Time.timeScale == 0f) return;
         if (Input.GetMouseButtonDown(0))
         {
@@ -35,9 +54,9 @@ public class DragManager : MonoBehaviour
     // 按下时判断点到的是墓地、手牌还是场上的卡牌
     void MouseDown()
     {
-        if (!GM.Ins.BM.IsSettled || GM.Ins.BM.Tutorial.BlocksPointer || GM.Ins.BM.TM.ViewClosedFrame == Time.frameCount) return;
+        if (!battle.IsSettled || tutorial.BlocksPointer || targets.ViewClosedFrame == Time.frameCount) return;
         // 正在选目标或查看列表时，这次按下交给 TargetManager 处理（从墓地选牌的流程也在这里）
-        if (GM.Ins.BM.TM.IsSelecting) return;
+        if (targets.IsSelecting) return;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit nearestHit = default; // 离相机最近的那个碰撞体
         bool hasHit = false;
@@ -70,7 +89,7 @@ public class DragManager : MonoBehaviour
         if (!hasHit) return;
         CardController card = nearestHit.collider.GetComponent<CardController>();
         if (card == null || !card.player.isMainPlayer) return;
-        if (!GM.Ins.BM.Tutorial.CanDrag(card)) return;
+        if (!tutorial.CanDrag(card)) return;
 
         Vector3 mousePos = Input.mousePosition;
         mousePos.z = 10f; // 距离摄像机的距离
@@ -95,16 +114,16 @@ public class DragManager : MonoBehaviour
     // 打开某一方的墓地查看，说明文字写清楚这是谁的墓地
     private void ViewGrave(PlayerController owner)
     {
-        if (GM.Ins.BM.Tutorial.IsGuiding && !owner.isMainPlayer) return;
-        if (!GM.Ins.BM.Tutorial.Allows(TutorialAction.ViewGrave)) return;
+        if (tutorial.IsGuiding && !owner.isMainPlayer) return;
+        if (!tutorial.Allows(TutorialAction.ViewGrave)) return;
         string title = owner.isMainPlayer ? "我方墓地" : "对手的墓地";
-        GM.Ins.BM.TM.StartViewList(owner.graveCards, title + "\n" + viewHint);
-        GM.Ins.BM.Tutorial.ActionAccepted(TutorialAction.ViewGrave);
+        targets.StartViewList(owner.graveCards, title + "\n" + viewHint);
+        tutorial.ActionAccepted(TutorialAction.ViewGrave);
     }
 
     void DraggingCard()
     {
-        if (GM.Ins.BM.EM.IsProcessingEffect) return;
+        if (effects.IsProcessingEffect) return;
 
         Vector3 mousePos = Input.mousePosition;
         mousePos.z = 10f; // 距离摄像机的距离
@@ -133,14 +152,16 @@ public class DragManager : MonoBehaviour
         isDragging = false;
         if (attackAimIcon != null) attackAimIcon.SetActive(false);
         if (releasedCard == null) return;
-        if (GM.Ins.BM.Tutorial.BlocksPointer || !GM.Ins.BM.IsSettled)
+        PlayerController mainPlayer = battle.GetMainPlayer;
+        HandContainer hand = mainPlayer.hands;
+        if (tutorial.BlocksPointer || !battle.IsSettled)
         {
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            hand.RefreshCards();
             return;
         }
-        if (!GM.Ins.BM.GetMainPlayer.isInTurn)
+        if (!mainPlayer.isInTurn)
         {
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            hand.RefreshCards();
             return;
         }
         if (releasedCard.cardState == CardState.Hand) // 射线检测区域
@@ -158,18 +179,18 @@ public class DragManager : MonoBehaviour
                     if (releasedCard.cardData.cardType == CardType.Number)
                     {
                         // 召唤判定
-                        if (GM.Ins.BM.CheckSummonCondition(releasedCard))
+                        if (battle.CheckSummonCondition(releasedCard))
                         {
-                            GM.Ins.BM.SummonCard(releasedCard);
+                            battle.SummonCard(releasedCard);
                             break;
                         }
                     }
                     else if (releasedCard.cardData.cardType == CardType.SPELL)
                     {
                         // 发动判定
-                        if (GM.Ins.BM.CheckSpellCastCondition(releasedCard))
+                        if (battle.CheckSpellCastCondition(releasedCard))
                         {
-                            GM.Ins.BM.CastSpell(releasedCard);
+                            battle.CastSpell(releasedCard);
                             break;
                         }
                         else
@@ -179,7 +200,7 @@ public class DragManager : MonoBehaviour
                     }
                 }
             }
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            hand.RefreshCards();
         }
         else if (releasedCard.cardState == CardState.Field)
         {
@@ -187,7 +208,7 @@ public class DragManager : MonoBehaviour
             // 松开时鼠标没挪动，算点选这张卡，发动它的一回合一次效果
             if (Vector3.Distance(pressMousePos, Input.mousePosition) < clickDistance)
             {
-                GM.Ins.BM.EM.TriggerCardEffect(TriggerType.Cast, releasedCard);
+                effects.TriggerCardEffect(TriggerType.Cast, releasedCard);
             }
         }
     }
@@ -207,9 +228,9 @@ public class DragManager : MonoBehaviour
                 // 攻击判定
                 if (target != attacker &&
                     attacker.player != target.player &&
-                    GM.Ins.BM.IsAttackableTarget(target))
+                    battle.IsAttackableTarget(target))
                 {
-                    GM.Ins.BM.AttackCard(attacker, target);
+                    battle.AttackCard(attacker, target);
                     return true;
                 }
             }
@@ -217,9 +238,9 @@ public class DragManager : MonoBehaviour
             {
                 PlayerController player = hit.collider.GetComponentInParent<PlayerController>();
                 if (player != null && player != attacker.player &&
-                    GM.Ins.BM.IsAttackablePlayer(player))
+                    battle.IsAttackablePlayer(player))
                 {
-                    GM.Ins.BM.AttackPlayer(attacker, player);
+                    battle.AttackPlayer(attacker, player);
                     return true;
                 }
             }

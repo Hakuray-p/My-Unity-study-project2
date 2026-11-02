@@ -41,6 +41,19 @@ public class CardEffect
 {
     public TriggerType triggerType; // 触发时点
     public EffectType effectType; // 效果种类
-    public int[] effectValue; // 效果参数
+    public int[] effectValue; // 效果参数，下标含义由效果种类决定
     public ConditionType effectCondition; // 发动条件
+
+    // 读出第 1 个效果参数。数组本身仍是序列化格式，这里只给调用处一个名字。
+    public void Unpack(out int first)
+    {
+        first = effectValue[0];
+    }
+
+    // 读出前 2 个效果参数。
+    public void Unpack(out int first, out int second)
+    {
+        first = effectValue[0];
+        second = effectValue[1];
+    }
 }

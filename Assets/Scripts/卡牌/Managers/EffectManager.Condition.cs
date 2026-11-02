@@ -57,7 +57,7 @@ public partial class EffectManager
                 }
                 break;
             case ConditionType.HasEnemy:
-                player = GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId);
+                player = battle.GetEnemyPlayer(effectCard.player.playerId);
                 if (player.field.cards.Count < 1)
                 {
                     return false;

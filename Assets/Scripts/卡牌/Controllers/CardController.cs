@@ -51,8 +51,8 @@ public class CardController : MonoBehaviour
 
         numberHp -= damage;
         if (GM.Ins != null && GM.Ins.AM != null) GM.Ins.AM.PlayAudio(AudioType.Damage);
-        if (GM.Ins != null && GM.Ins.BM != null && GM.Ins.BM.EM != null)
-            GM.Ins.BM.EM.TriggerCardEffect(TriggerType.Hurt, this);
+        EffectManager effects = GM.Ins != null && GM.Ins.BM != null ? GM.Ins.BM.EM : null;
+        if (effects != null) effects.TriggerCardEffect(TriggerType.Hurt, this);
         if (numberHp <= 0)
         {
             if (GM.Ins != null && GM.Ins.BM != null) GM.Ins.BM.NumberDied(this);

@@ -9,6 +9,23 @@ public class AIController : PlayerController
 {
     private bool isStarted = false; // 本回合是否已经开始行动
     private float timer; // 行动间隔计时
+    private BattleManager battle;
+    private EffectManager effects;
+    private PracticeTutorialController tutorial;
+
+    private void OnEnable()
+    {
+        BindBattleServices();
+    }
+
+    private void BindBattleServices()
+    {
+        if (GM.Ins == null || GM.Ins.BM == null) return;
+        battle = GM.Ins.BM;
+        effects = battle.EM;
+        tutorial = battle.Tutorial;
+    }
+
     // 回合开始后延迟 1 秒才允许 AI 行动
     public override void TurnStart()
     {
@@ -36,6 +53,7 @@ public class AIController : PlayerController
     // 每隔 1.5 秒推进一步 AI 行动
     private void Update()
     {
+        BindBattleServices();
         if (isStarted && isInTurn && Time.timeScale > 0f)
         {
             timer += Time.deltaTime;
@@ -50,28 +68,28 @@ public class AIController : PlayerController
     // 按优先级走一步：能召唤就召唤，能施法就施法，能发动主动效果就发动，能攻击就攻击，都不行就结束回合
     private void TickOneStep()
     {
-        if (!GM.Ins.BM.IsSettled) return;
-        if (GM.Ins.BM.Tutorial.IsGuiding)
+        if (!battle.IsSettled) return;
+        if (tutorial.IsGuiding)
         {
-            GM.Ins.BM.Tutorial.TakeEnemyTurn(this);
+            tutorial.TakeEnemyTurn(this);
             return;
         }
         foreach (var handCard in hands.handCards)
         {
             if (handCard.cardData.cardType == CardType.Number)
             {
-                if (GM.Ins.BM.CheckSummonCondition(handCard))
+                if (battle.CheckSummonCondition(handCard))
                 {
-                    GM.Ins.BM.SummonCard(handCard);
+                    battle.SummonCard(handCard);
                     return;
                 }
             }
             else if (handCard.cardData.cardType == CardType.SPELL)
             {
                 // 施放法术
-                if (GM.Ins.BM.CheckSpellCastCondition(handCard))
+                if (battle.CheckSpellCastCondition(handCard))
                 {
-                    GM.Ins.BM.CastSpell(handCard);
+                    battle.CastSpell(handCard);
                     return;
                 }
             }
@@ -80,9 +98,9 @@ public class AIController : PlayerController
         foreach (var fieldCard in field.cards)
         {
             // 发动场上角色的主动效果
-            if (GM.Ins.BM.EM.CanCastCard(fieldCard))
+            if (effects.CanCastCard(fieldCard))
             {
-                GM.Ins.BM.EM.TriggerCardEffect(TriggerType.Cast, fieldCard);
+                effects.TriggerCardEffect(TriggerType.Cast, fieldCard);
                 return;
             }
         }
@@ -92,11 +110,11 @@ public class AIController : PlayerController
             if (fieldCard.ableAttack)
             {
                 // 随机攻击一个可攻击的目标
-                PlayerController enemyPlayer = GM.Ins.BM.GetEnemyPlayer(playerId);
+                PlayerController enemyPlayer = battle.GetEnemyPlayer(playerId);
                 var attackableTargets = new List<CardController>();
                 foreach (var enemyCard in enemyPlayer.field.cards)
                 {
-                    if (GM.Ins.BM.IsAttackableTarget(enemyCard))
+                    if (battle.IsAttackableTarget(enemyCard))
                     {
                         attackableTargets.Add(enemyCard);
                     }
@@ -110,15 +128,15 @@ public class AIController : PlayerController
 
                 if (targetCard != null)
                 {
-                    GM.Ins.BM.AttackCard(fieldCard, targetCard);
+                    battle.AttackCard(fieldCard, targetCard);
                     return;
                 }
                 else
                 {
-                    if (GM.Ins.BM.IsAttackablePlayer(enemyPlayer))
+                    if (battle.IsAttackablePlayer(enemyPlayer))
                     {
                         // 攻击对方玩家
-                        GM.Ins.BM.AttackPlayer(fieldCard, enemyPlayer);
+                        battle.AttackPlayer(fieldCard, enemyPlayer);
                         return;
                     }
                 }
@@ -126,7 +144,7 @@ public class AIController : PlayerController
         }
 
         // 结束回合
-        GM.Ins.BM.OnClickTurnEnd(playerId);
+        battle.OnClickTurnEnd(playerId);
         isStarted = false;
     }
 
