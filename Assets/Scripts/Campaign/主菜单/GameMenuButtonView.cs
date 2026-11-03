@@ -59,10 +59,19 @@ public sealed class GameMenuButtonView : MonoBehaviour, ISelectHandler, IDeselec
         underline.sizeDelta = new Vector2(112f, 3f);
 
         Image underlineImage = underlineObject.GetComponent<Image>();
-        underlineImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        underlineImage.sprite = CreateUnderlineSprite();
         underlineImage.color = new Color(1f, 0.78f, 0.25f, 1f);
         underlineImage.raycastTarget = false;
         underlineObject.transform.SetAsLastSibling();
+    }
+
+    // 创建不依赖 Unity 内置 PSD 资源的纯色横线。
+    private Sprite CreateUnderlineSprite()
+    {
+        Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        texture.SetPixel(0, 0, Color.white);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f));
     }
 
     // 应用文字缩放和横线显示状态。

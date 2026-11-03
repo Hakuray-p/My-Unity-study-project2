@@ -14,7 +14,9 @@ public sealed class EventGM : MonoBehaviour
     private Action<string> showStatusAction; // 显示状态提示的回调，由场景 GM 提供
     private readonly Dictionary<string, WorldEventPoint> eventPoints = new Dictionary<string, WorldEventPoint>(); // 场景里的事件点，按事件 id 索引
     private bool initialized; // 是否已经初始化
+    public Action EventStateChanged { get; set; } // 事件状态变化时通知城市指引
     public float InteractionDistance => interactionDistance; // 事件指引使用的真实交互距离
+    public WorldEventPoint NearbyPoint { get; private set; } // 当前按 E 可调查的最近事件点
 
     /// <summary>
     /// 初始化事件管理器并绑定场景中的事件点。
@@ -34,27 +36,48 @@ public sealed class EventGM : MonoBehaviour
     /// <summary>
     /// 检查当前已接取事件的地图目标。
     /// </summary>
-    public void Tick()
+    public bool Tick()
     {
-        if (!initialized || session == null || session.State == null || characterGM == null || characterGM.Player == null) return;
+        NearbyPoint = null;
+        if (!initialized || session == null || session.State == null || characterGM == null || characterGM.Player == null) return false;
+        if (IsResolving) return true;
 
+        float nearestDistance = interactionDistance;
         foreach (KeyValuePair<string, WorldEventPoint> item in eventPoints)
         {
-            if (item.Value == null || !IsActive(item.Key) || item.Value.IsResolving) continue;
+            if (item.Value == null || !item.Value.gameObject.activeInHierarchy || !IsActive(item.Key) || item.Value.IsResolving) continue;
             float distance = Vector3.Distance(characterGM.Player.position, item.Value.transform.position);
-            if (distance <= interactionDistance && Input.GetKeyDown(KeyCode.E))
-            {
-                string eventId = item.Key;
-                item.Value.PlayResolve(() => ResolveEvent(eventId, out bool cardAdded));
-                return;
-            }
+            if (distance > nearestDistance) continue;
+            nearestDistance = distance;
+            NearbyPoint = item.Value;
         }
+        if (NearbyPoint == null || !Input.GetKeyDown(KeyCode.E)) return false;
+        string eventId = NearbyPoint.EventId;
+        NearbyPoint.PlayResolve(() => ResolveEvent(eventId, out bool cardAdded));
+        NearbyPoint = null;
+        return true;
     }
 
     // 按 id 取事件数据
     public CampaignEventData GetEvent(string eventId)
     {
         return CampaignCatalog.GetEvent(eventId);
+    }
+
+    // 取当前进行中的第一个调查目标。
+    public bool TryGetActiveInvestigationPoint(out WorldEventPoint point)
+    {
+        foreach (KeyValuePair<string, WorldEventPoint> item in eventPoints)
+        {
+            CampaignEventData eventData = GetEvent(item.Key);
+            if (eventData != null && eventData.eventType == CampaignEventType.Investigation && IsActive(item.Key))
+            {
+                point = item.Value;
+                return true;
+            }
+        }
+        point = null;
+        return false;
     }
 
     // 事件是否已经接取、还没完成
@@ -71,12 +94,37 @@ public sealed class EventGM : MonoBehaviour
         return eventData != null && session != null && session.IsEventResolved(eventData.cityId, eventId);
     }
 
-    // 结束只通过角色对话完成的个人事件。
-    public void ResolveDialogueEvent(string eventId)
+    // 对话结束后按事件类型执行后续，不在单个 NPC 中编写流程。
+    public void ContinueEvent(string eventId, Vector3 returnPosition)
     {
-        CampaignEventData eventData = GetEvent(eventId);
-        if (eventData == null || !eventData.dialogueOnly) return;
-        if (session.ResolveEvent(eventData, out _)) RefreshEventPoints();
+        CampaignEventData data = GetEvent(eventId);
+        if (data == null) return;
+        if (data.eventType == CampaignEventType.Battle)
+        {
+            if (CampaignSession.Instance.HasPendingBattle || CampaignCatalog.GetMatch(data.eventBattleMatchId) == null) return;
+            StartEvent(eventId);
+            SceneFlowService.StartEventBattle(eventId, returnPosition);
+        }
+        else if (data.eventType == CampaignEventType.Investigation)
+        {
+            StartEvent(eventId);
+        }
+        else if (data.eventType == CampaignEventType.Dialogue)
+        {
+            StartEvent(eventId);
+            ResolveEvent(eventId, out _);
+        }
+    }
+
+    // 是否有调查反馈尚未播放完毕。
+    public bool IsResolving
+    {
+        get
+        {
+            foreach (WorldEventPoint point in eventPoints.Values)
+                if (point.IsResolving) return true;
+            return false;
+        }
     }
 
     /// <summary>
@@ -94,6 +142,7 @@ public sealed class EventGM : MonoBehaviour
 
         session.StartEvent(eventData);
         RefreshEventPoints();
+        EventStateChanged?.Invoke();
         ShowStatus(eventData.objectiveText);
     }
 
@@ -107,9 +156,10 @@ public sealed class EventGM : MonoBehaviour
         if (eventData == null || !session.ResolveEvent(eventData, out cardAdded)) return false;
 
         RefreshEventPoints();
-        string rewardMessage = cardAdded
-            ? "获得" + eventData.goldReward + "金币和卡牌《" + eventData.cardRewardName + "》。"
-            : "获得" + eventData.goldReward + "金币；卡牌《" + eventData.cardRewardName + "》已经在收藏中。";
+        EventStateChanged?.Invoke();
+        string rewardMessage = eventData.goldReward > 0 ? "获得" + eventData.goldReward + "金币。" : "";
+        if (eventData.cardRewardId > 0)
+            rewardMessage += cardAdded ? "获得卡牌《" + eventData.cardRewardName + "》。" : "卡牌《" + eventData.cardRewardName + "》已经在收藏中。";
         ShowStatus(eventData.completeText + rewardMessage);
         return true;
     }

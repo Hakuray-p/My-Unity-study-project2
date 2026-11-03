@@ -17,17 +17,8 @@ public sealed class DialogueGM : MonoBehaviour
     private Action closePanelsAction; // 关闭其它面板的回调
     private WorldInteractionActor dialogueActor; // 当前交谈对象，不随说话者切换
     private bool dialogueOpen; // 对话框是否打开
-    private DialogueState dialogueState; // 当前事件对话处在哪个阶段
     private DialogueManager dialogueManager; // 当前场景共用的逐句文字播放器
 
-    // 事件对话当前处在哪个阶段。
-    private enum DialogueState
-    {
-        Normal, // 普通对话
-        EventPrompt, // 事件待接取
-        EventActive, // 事件进行中
-        EventResolved // 事件已完成
-    }
 
     public bool IsOpen => dialogueOpen; // 当前是否正在交谈
     public WorldInteractionActor NearbyActor { get; private set; } // 当前按 E 可以交谈的最近角色
@@ -57,6 +48,15 @@ public sealed class DialogueGM : MonoBehaviour
     // 胜利回城后自动接上刚才对手的回应，不重复播放已消耗的战后对话。
     public void ResumeVictoryDialogue()
     {
+        if (session.HasPendingBattleReaction && !string.IsNullOrEmpty(session.LastResolvedEventId))
+        {
+            foreach (WorldInteractionActor actor in characterGM.Actors)
+            {
+                if (!actor.gameObject.activeInHierarchy || actor.dialogue.eventId != session.LastResolvedEventId) continue;
+                OpenDialogue(actor);
+                return;
+            }
+        }
         if (!session.HasPendingBattleReaction || session.LastBattleOutcome != BattleOutcome.PlayerWin) return;
         foreach (WorldInteractionActor actor in characterGM.Actors)
         {
@@ -89,7 +89,6 @@ public sealed class DialogueGM : MonoBehaviour
         dialogueActor = null;
         NearbyActor = null;
         dialogueOpen = false;
-        dialogueState = DialogueState.Normal;
     }
 
     // 找玩家附近 2.2 米内最近的交互角色。
@@ -142,9 +141,8 @@ public sealed class DialogueGM : MonoBehaviour
             closePanelsAction();
             return;
         }
-        Canvas canvas = GetDialogueCanvas(dialogueActor);
         if (IsChatButtonName(button.name)) ShowChatDialogue();
-        else if (IsEventButtonName(button.name)) HandleEventButton(canvas);
+        else if (IsEventButtonName(button.name)) HandleEventButton();
         else if (IsChallengeButtonName(button.name)) StartChallenge();
         else if (IsShopButtonName(button.name))
         {
@@ -159,7 +157,16 @@ public sealed class DialogueGM : MonoBehaviour
         NearbyActor = null;
         dialogueActor = actor;
         dialogueOpen = true;
-        dialogueState = DialogueState.Normal;
+        if (!string.IsNullOrEmpty(session.LastResolvedEventId) &&
+            actor.dialogue.eventId == session.LastResolvedEventId &&
+            session.ConsumeEventBattleReaction(session.LastResolvedEventId))
+        {
+            DialogueLine[] reaction = session.LastBattleOutcome == BattleOutcome.PlayerWin
+                ? eventGM.GetEvent(actor.dialogue.eventId).completionDialogue
+                : eventGM.GetEvent(actor.dialogue.eventId).defeatDialogue;
+            PlayConversation(reaction, ReturnToOptions);
+            return;
+        }
         NpcChallenge lastMatch = Array.Find(actor.dialogue.matches, challenge => challenge.matchId == session.LastResolvedMatchId);
         if (lastMatch != null && session.ConsumeBattleReaction(lastMatch.matchId))
         {
@@ -187,6 +194,11 @@ public sealed class DialogueGM : MonoBehaviour
     // 把闲聊内容写进对话框。
     private void ShowChatDialogue()
     {
+        if (dialogueActor.dialogue.chatStartsEvent)
+        {
+            HandleEventButton();
+            return;
+        }
         PlayConversation(dialogueActor.dialogue.GetConversation(session), ReturnToOptions);
     }
 
@@ -197,7 +209,7 @@ public sealed class DialogueGM : MonoBehaviour
         string message = "还有什么想聊的吗？";
         if (session.HasPendingBattle)
         {
-            MatchData pendingMatch = CampaignCatalog.GetMatch(session.State.pendingBattle.matchId);
+            MatchData pendingMatch = CampaignCatalog.GetMatch(session.State.pendingMatchId);
             message = "未结束对局：" + pendingMatch.displayName + "\n选择继续战斗，保留原来的回合和教学进度。";
         }
         else if (challenge != null)
@@ -259,78 +271,48 @@ public sealed class DialogueGM : MonoBehaviour
     private bool TryResumePendingBattle()
     {
         if (!session.HasPendingBattle) return false;
-        string matchId = session.State.pendingBattle.matchId;
+        string matchId = session.State.pendingMatchId;
         Close();
         startMatchAction(matchId);
         return true;
     }
 
-    // 事件按钮，按待接取 / 进行中 / 已完成三种状态切换文案和按钮。
-    private void HandleEventButton(Canvas canvas)
+    // 事件按钮统一调用事件系统，回顾和提示也按正常段落结束。
+    private void HandleEventButton()
     {
         CampaignEventData data = eventGM.GetEvent(dialogueActor.dialogue.eventId);
-        if (dialogueState == DialogueState.EventPrompt)
-        {
-            eventGM.StartEvent(data.eventId);
-            closePanelsAction();
-            return;
-        }
-        if (dialogueState == DialogueState.EventActive)
-        {
-            if (data.dialogueOnly)
-            {
-                PlayPersonalEvent(canvas, data);
-                return;
-            }
-            showStatusAction(data.objectiveText);
-            Close();
-            return;
-        }
         if (eventGM.IsResolved(data.eventId))
         {
-            dialogueState = DialogueState.EventResolved;
-            PlayActorText(data.reviewText, () => ConfigureEventResolved(canvas));
+            PlayConversation(data.completionDialogue, ReturnToOptions);
+            return;
         }
-        else if (eventGM.IsActive(data.eventId))
+        if (data.eventType == CampaignEventType.Battle && session.HasPendingBattle)
         {
-            dialogueState = DialogueState.EventActive;
-            PlayActorText(data.objectiveText, () => ConfigureEventActive(canvas));
-        }
-        else
-        {
-            dialogueState = DialogueState.EventPrompt;
-            if (data.dialogueOnly)
+            if (session.State.pendingEventBattleId == data.eventId)
             {
-                eventGM.StartEvent(data.eventId);
-                PlayPersonalEvent(canvas, data);
-                return;
+                Close();
+                SceneFlowService.ResumePendingBattle();
             }
-            PlayActorText(data.startText, () => ConfigureEventPrompt(canvas));
+            else showStatusAction("请先完成当前未结束的对局，再开始这个事件。可选择“挑战”继续原来的战斗。");
+            return;
         }
-    }
-
-    // 播放 NPC 的专属事件并在完整读完后结算事件。
-    private void PlayPersonalEvent(Canvas canvas, CampaignEventData data)
-    {
-        PlayConversation(dialogueActor.dialogue.eventDialogue, () =>
+        if (data.eventType == CampaignEventType.Investigation && eventGM.IsActive(data.eventId))
         {
-            eventGM.ResolveDialogueEvent(data.eventId);
-            dialogueState = DialogueState.EventResolved;
-            ConfigureEventResolved(canvas);
+            var line = new DialogueLine { speakerId = dialogueActor.dialogue.speakerId, text = data.objectiveText };
+            PlayConversation(new[] { line }, Close);
+            return;
+        }
+        PlayConversation(data.eventDialogue, () =>
+        {
+            Vector3 returnPosition = characterGM.Player.position;
+            Close();
+            eventGM.ContinueEvent(data.eventId, returnPosition);
         });
-    }
-
-    // 按对象名找文字组件写入内容，事件文字也使用同一个逐句播放器。
-    private void PlayActorText(string message, Action shown)
-    {
-        var line = new DialogueLine { speakerId = dialogueActor.dialogue.speakerId, text = message };
-        PlayConversation(new[] { line }, () => ShowOptions(message, shown));
     }
 
     // 普通对话下按角色配置显示挑战、购买、事件等按钮。
     private void ConfigureNormalButtons(Canvas canvas, WorldInteractionActor actor)
     {
-        dialogueState = DialogueState.Normal;
         NpcDialogueData data = actor.dialogue;
         tutorialButton.gameObject.SetActive(!session.HasPendingBattle &&
             Array.Exists(data.matches, challenge => challenge.matchId == "first_light_practice"));
@@ -343,31 +325,12 @@ public sealed class DialogueGM : MonoBehaviour
         SetDialogueButtonVisible(FindButton(canvas, IsLeaveButtonName), true);
         Button eventButton = FindButton(canvas, IsEventButtonName);
         UiTool.SetButtonText(eventButton, hasEvent && eventGM.IsResolved(data.eventId) ? "事件回顾" :
-            hasEvent && eventGM.IsActive(data.eventId) ? "查看位置" : "事件");
+            hasEvent && eventGM.IsActive(data.eventId) ?
+            (eventGM.GetEvent(data.eventId).eventType == CampaignEventType.Battle ? "继续事件" : "查看位置") : "事件");
         UiTool.SetButtonInteractable(eventButton, true);
         UiTool.SetButtonText(FindButton(canvas, IsLeaveButtonName), "离开");
     }
 
-    // 事件待接取时的按钮布局。
-    private void ConfigureEventPrompt(Canvas canvas) => ConfigureEventButtons(canvas, "一起调查", true);
-
-    // 事件进行中时的按钮布局。
-    private void ConfigureEventActive(Canvas canvas) => ConfigureEventButtons(canvas, "查看位置", true);
-
-    // 事件完成后的按钮布局。
-    private void ConfigureEventResolved(Canvas canvas) => ConfigureEventButtons(canvas, "事件已完成", false);
-
-    // 显示事件确认与离开选项。
-    private void ConfigureEventButtons(Canvas canvas, string label, bool interactable)
-    {
-        Button eventButton = FindButton(canvas, IsEventButtonName);
-        Button leaveButton = FindButton(canvas, IsLeaveButtonName);
-        SetDialogueButtonVisible(eventButton, true);
-        SetDialogueButtonVisible(leaveButton, true);
-        UiTool.SetButtonText(eventButton, label);
-        UiTool.SetButtonInteractable(eventButton, interactable);
-        UiTool.SetButtonText(leaveButton, "离开");
-    }
 
     // 显示或隐藏对话按钮，旁边的「XX选项框框」跟着一起切换。
     private static void SetDialogueButtonVisible(Button button, bool visible)

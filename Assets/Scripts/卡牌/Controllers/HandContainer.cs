@@ -27,6 +27,21 @@ public class HandContainer : MonoBehaviour
         RefreshCards();
     }
 
+    // 把多张手牌一次性放进手牌区并重新摆牌
+    public void AddCards(List<CardController> cards)
+    {
+        if (cards == null || cards.Count == 0) return;
+        if (handCards == null) handCards = new List<CardController>();
+        foreach (CardController card in cards)
+        {
+            if (card == null) continue;
+            handCards.Add(card);
+            card.transform.SetParent(this.transform);
+            if (card.cardDisplay != null) card.cardDisplay.ShowBack(!card.player.isMainPlayer);
+        }
+        RefreshCards();
+    }
+
     // 把手牌移出手牌区并重新摆牌
     public void RemoveCard(CardController card)
     {

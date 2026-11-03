@@ -29,6 +29,7 @@ public sealed class CityGuideController : MonoBehaviour
         characters = characterGM;
         events = eventGM;
         session.ProgressChanged += RefreshObjective;
+        events.EventStateChanged += RefreshObjective;
         RefreshObjective();
     }
 
@@ -41,13 +42,22 @@ public sealed class CityGuideController : MonoBehaviour
     // 优先处理已接事件，其余按主线赛事顺序推进。
     private void RefreshObjective()
     {
-        investigating = session.IsEventActive("first_light", riftPoint.EventId);
-        if (investigating)
+        if (events.TryGetActiveInvestigationPoint(out WorldEventPoint activePoint))
         {
-            target = riftPoint.transform;
-            objective = "调查裂痕\n前往南侧桥前的光点";
+            target = activePoint.transform;
+            objective = "调查事件\n前往" + events.GetEvent(activePoint.EventId).displayName + "的目标点";
+            investigating = true;
             return;
         }
+        WorldInteractionActor activeEventActor = FindActiveEventActor();
+        if (activeEventActor != null)
+        {
+            target = activeEventActor.transform;
+            objective = "事件进行中\n与" + activeEventActor.dialogue.displayName + "交谈，继续事件";
+            investigating = false;
+            return;
+        }
+        investigating = false;
         foreach (string matchId in matchIds)
         {
             if (session.IsMatchComplete(matchId)) continue;
@@ -73,6 +83,19 @@ public sealed class CityGuideController : MonoBehaviour
         objective = "本城主线已完成\n可自由探索，与伙伴交谈";
     }
 
+    // 查找当前仍在进行中的战斗事件角色。
+    private WorldInteractionActor FindActiveEventActor()
+    {
+        foreach (WorldInteractionActor actor in characters.Actors)
+        {
+            if (string.IsNullOrEmpty(actor.dialogue.eventId)) continue;
+            CampaignEventData eventData = events.GetEvent(actor.dialogue.eventId);
+            if (eventData != null && eventData.eventType == CampaignEventType.Battle && events.IsActive(eventData.eventId))
+                return actor;
+        }
+        return null;
+    }
+
     // 通过角色配置的赛事列表定位对手。
     private WorldInteractionActor FindMatchActor(string matchId)
     {
@@ -85,7 +108,7 @@ public sealed class CityGuideController : MonoBehaviour
     private void LateUpdate()
     {
         if (session == null) return;
-        display.alpha = visible && !riftPoint.IsResolving ? 1f : 0f;
+        display.alpha = visible && !events.IsResolving ? 1f : 0f;
         marker.gameObject.SetActive(target != null);
         objectiveText.text = objective;
         if (target == null) return;
@@ -115,5 +138,6 @@ public sealed class CityGuideController : MonoBehaviour
     private void OnDestroy()
     {
         if (session != null) session.ProgressChanged -= RefreshObjective;
+        if (events != null) events.EventStateChanged -= RefreshObjective;
     }
 }

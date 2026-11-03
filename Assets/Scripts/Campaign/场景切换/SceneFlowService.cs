@@ -132,6 +132,16 @@ public static class SceneFlowService
         LoadScene("BattleScene");
     }
 
+    // 开一场事件专属战斗，不走普通赛事的解锁和奖励。
+    public static void StartEventBattle(string eventId, UnityEngine.Vector3 returnPosition)
+    {
+        CampaignEventData eventData = CampaignCatalog.GetEvent(eventId);
+        MatchData match = eventData == null ? null : CampaignCatalog.GetMatch(eventData.eventBattleMatchId);
+        if (eventData == null || match == null || CampaignSession.Instance.HasPendingBattle) return;
+        CampaignSession.Instance.BeginEventBattle(eventData, match, returnPosition);
+        LoadScene("BattleScene");
+    }
+
     // 重打上一场失败的比赛
     public static void RetryLastMatch()
     {

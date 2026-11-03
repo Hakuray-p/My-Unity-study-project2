@@ -121,6 +121,7 @@ public sealed class ShopPanel
 
         scrollRect.horizontal = false;
         scrollRect.vertical = true;
+        scrollRect.scrollSensitivity = 90f;
         content.anchorMin = new Vector2(0f, 1f);
         content.anchorMax = new Vector2(1f, 1f);
         content.pivot = new Vector2(0.5f, 1f);
@@ -279,7 +280,7 @@ public sealed class ShopPanel
     private void UpdateGold()
     {
         if (goldText != null && session != null && session.State != null)
-            goldText.text = "金币：" + session.State.currency;
+            goldText.text = session.State.currency.ToString();
     }
 
     // 清空商店预览并禁用购买按钮

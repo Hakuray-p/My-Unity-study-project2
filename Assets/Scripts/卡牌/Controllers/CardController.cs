@@ -20,6 +20,7 @@ public class CardController : MonoBehaviour
     public CardDisplay cardDisplay; // 对应的显示组件
 
     public bool isSlience; // 是否被沉默
+    public bool isPublicToOpponent; // 是否已经向对手公开卡牌信息
 
     // 用卡牌数据初始化这张实例
     public void Init(CardData _cardData, PlayerController _player)
@@ -30,6 +31,7 @@ public class CardController : MonoBehaviour
         mumberHp = cardData.health;
         mumberHpMax = cardData.health;
         isSlience = false;
+        isPublicToOpponent = false;
         ableCast = true;
         if (cardDisplay != null)
         {

@@ -18,6 +18,7 @@ MonoBehaviour:
   storyEventId: first_light_event_merchant
   interactionType: 1
   eventId: first_light_event_merchant
+  chatStartsEvent: 1
   sceneChat:
   - speakerId: merchant
     text: "买卡包三折起，买关键单卡按市价翻倍。闲聊五分钟收一枚铜币折旧费，考虑清楚再张嘴。"
@@ -30,21 +31,6 @@ MonoBehaviour:
     text: "按一次 E 就要收半枚铜币，整座城物价最离谱的就是你这里了。"
   - speakerId: merchant
     text: "嘿，小本生意，诚信经营。看在熟客的分上，今天看橱窗里的卡套免费，摸一下还是要收钱的。"
-  eventDialogue:
-  - speakerId: merchant
-    text: "买药草在前面右拐，找稀有卡在前面左拐。后巷闲逛要收折损费，一分钟一枚铜币。"
-  - speakerId: shizuku
-    text: "我只是想问，柜子里那个红丝绒盒，上面的封蜡看起来换了不下五次吧？"
-  - speakerId: merchant
-    text: "一件三年卖不出去、也没人来赎的东西，在账本上叫‘死账’，早该扔进熔炉当废料。"
-  - speakerId: shizuku
-    text: "那你为什么每天傍晚都要把它拿出来擦一遍？也是为了计入维护成本吗？"
-  - speakerId: merchant
-    text: "有个傻瓜当年把这东西押在我这儿，换了半袋盘缠出城。他说等他回来，照十倍市价赎。"
-  - speakerId: shizuku
-    text: "所以你在等他回来还债。"
-  - speakerId: merchant
-    text: "不，我是在等一个能证明世上真有傻子会信守承诺的证据。抽三张牌，拿出一点不计成本的狠劲，我就免费讲给你听。"
   normal:
   - speakerId: merchant
     text: "看卡还是参赛？你先看，我把这笔账记完。"

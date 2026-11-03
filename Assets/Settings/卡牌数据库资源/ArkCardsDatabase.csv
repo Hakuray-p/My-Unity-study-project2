@@ -1,0 +1,78 @@
+卡牌编号,卡牌类型,名称,费用,稀有度,阵营,商店售价,仅事件奖励,攻击力,生命值,效果描述,被动类型,效果列表
+1201,MUMBER,宵星之骑士·吉尔苏,3,Rare,自奏,60,0,3,3,①：这张卡召唤成功时，可以从牌堆检索1名具有「召唤成功时」效果的角色加入手牌。,None,Enter:SearchMumberTrigger:None:3
+1202,MUMBER,自奏圣乐·嬉游曲恶魔,3,Rare,自奏,60,0,2,3,①：这张卡召唤成功时，可以从牌堆检索1名部署费用3以上的角色加入手牌。,None,Enter:SearchMumberCostUp:None:3
+1203,MUMBER,自奏圣乐·卡农曲大炮,1,Common,自奏,30,0,1,2,①：自己墓地有角色存在的场合，这张卡召唤成功时才能发动。从自己墓地选1名角色加入手牌。,None,Enter:DigMumber:HasDiedMumber:
+1204,MUMBER,自奏圣乐·梦幻崩影,1,Rare,自奏,60,0,2,4,①：这张卡召唤成功时，以自己场上1名角色为对象才能发动。那名角色的攻击力上升2。,None,Enter:BuffAlly:None:2;0
+1205,SPELL,自奏圣乐的主音,2,Rare,自奏,60,0,0,0,①：把自己1张手牌送去墓地才能发动。自己抽2张卡。,None,None:DropAndDraw:None:1;2
+1206,MUMBER,自奏圣乐·伽拉忒亚,4,Rare,自奏,60,0,3,4,①：这张卡召唤成功时才能发动。自己抽1张卡。②：1回合1次，自己墓地有角色存在的场合才能发动。从自己墓地选1名角色加入手牌。,None,Enter:Draw:None:1 | Cast:DigMumber:HasDiedMumber:
+1207,MUMBER,自奏圣乐·朗吉尔苏,5,Rare,自奏,60,0,4,4,①：敌方场上有角色存在的场合，这张卡召唤成功时才能发动。使敌方1名角色返回持有者手牌。,None,Enter:EnemyBackHand:HasEnemy:
+1208,MUMBER,宵星之机神 丁吉尔苏,5,Limited,自奏,100,0,4,4,①：敌方场上有角色存在的场合，这张卡召唤成功时才能发动。破坏敌方1名角色。,None,Enter:DestoryEnemy:HasEnemy:
+1209,MUMBER,自奏圣乐·伽拉忒亚i,2,Common,自奏,30,0,1,2,①：这张卡召唤成功时才能发动。把自己1张手牌送去墓地，然后抽1张卡。,None,Enter:DropAndDraw:None:1;1
+1210,SPELL,自奏圣乐之阶,3,Rare,自奏,60,0,0,0,①：敌方场上有角色存在的场合才能发动。使敌方1名角色的效果无效化。,None,None:SlienceEnemy:HasEnemy:
+1211,MUMBER,自奏圣乐·谐谑曲骷髅,3,Rare,自奏,60,0,2,3,①：1回合1次，自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,Cast:Revive:HasDiedMumber:
+1212,MUMBER,自奏圣乐·管弦乐琴机械乐团,5,Limited,自奏,100,0,5,5,①：这张卡召唤成功时才能发动。对敌方场上所有角色各造成2点伤害。,None,Enter:DamageAllEnemy:None:2
+1213,MUMBER,宵星之骑士 恩利尔吉尔苏,5,Rare,自奏,60,0,4,4,①：这张卡召唤成功时，自己墓地有角色存在的场合才能发动。从自己墓地选1名角色加入手牌。,None,Enter:DigMumber:HasDiedMumber:
+1214,SPELL,自奏圣乐的通天塔,2,Rare,自奏,60,0,0,0,①：发动后，自己的部署费用上限提高1点。,None,None:AddCostMax:None:1
+1215,SPELL,自奏圣乐的起音,2,Common,自奏,30,0,0,0,①：敌方场上有角色存在的场合才能发动。使1名敌方角色的攻击力下降2点。,None,None:BuffEnemy:None:-2
+1216,SPELL,自奏圣乐的延音,2,Common,自奏,30,0,0,0,①：发动后，自己场上全体角色的生命值上升1点。,None,None:BuffAlliesAll:TwoMumber:0
+1217,SPELL,自奏圣乐的释音,3,Rare,自奏,60,0,0,0,①：发动后，自己场上全体角色的攻击力上升2点。,None,None:BuffAlliesAll:None:2
+1218,SPELL,自奏圣乐的合奏起音,2,Common,自奏,30,0,0,0,①：把自己1张手牌送去墓地，然后抽1张卡。,None,None:DropAndDraw:TwoMumber:1
+1219,SPELL,来自星遗物中的觉醒,2,Common,自奏,30,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,None:Revive:HasDiedMumber:
+1220,SPELL,星遗物的胎导,1,Common,自奏,30,0,0,0,①：从牌堆检索1名部署费用4以上的角色加入手牌。,None,None:SearchMumberCostUp:None:4
+1221,SPELL,蠢动于星遗物的陷阱,1,Common,自奏,30,0,0,0,①：随机使敌方把2张手牌送去墓地。,None,None:DropEnemyHand:None:2
+1222,SPELL,星遗物的引导,2,Common,自奏,30,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地选1名角色加入手牌。,None,None:DigMumber:HasDiedMumber:
+1223,SPELL,诱向星遗物的噩梦,3,Rare,自奏,60,0,0,0,①：敌方场上有角色存在的场合才能发动。对随机2名敌方角色各造成2点伤害。,None,None:DealDamageToRandomEnemy:ThreeMoreHand:2
+1224,SPELL,星遗物的交心,1,Common,自奏,30,0,0,0,①：自己抽2张卡。,None,None:Draw:None:2
+1225,MUMBER,星遗物-『星冠』,3,Rare,自奏,60,0,2,3,①：这张卡召唤成功时才能发动。从牌堆检索1名具有「被破坏送去墓地时」效果的角色加入手牌。,None,Enter:SearchMumberTrigger:None:4
+1226,SPELL,通往星遗物的钥匙,2,Rare,自奏,60,0,0,0,①：从牌堆检索1名部署费用3以上的角色加入手牌。,None,None:SearchMumberCostUp:None:3
+1227,SPELL,星遗物的醒存,2,Rare,自奏,60,0,0,0,①：从牌堆检索1名具有「召唤成功时」效果的角色加入手牌。,None,None:SearchMumberTrigger:None:3
+1228,MUMBER,星遗物的守护龙 米罗达克,5,Rare,自奏,60,0,4,5,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。使1名敌方角色的效果无效化。,None,Enter:SlienceEnemy:HasEnemy:
+1229,SPELL,星遗物印刻的伤痕,2,Common,自奏,30,0,0,0,①：发动后，自己场上全体角色的生命值上升1点。,None,None:BuffAlliesAll:TwoMumber:0
+1230,SPELL,星遗物招致的崩界,2,Common,自奏,30,0,0,0,①：使场上1张卡返回持有者手牌。,None,None:OtherBackHand:None:
+1231,MUMBER,星键士 利娃,3,Rare,自奏,60,0,2,3,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。使1名敌方角色返回持有者手牌。,None,Enter:EnemyBackHand:HasEnemy:
+1232,MUMBER,星遗物-『星键』,1,Common,自奏,30,0,0,2,①：这张卡召唤成功时才能发动。从牌堆检索1名部署费用3以上的角色加入手牌。,None,Enter:SearchMumberCostUp:None:3
+1233,SPELL,创星改归,3,Rare,自奏,60,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,None:Revive:HasDiedMumber:
+1234,MUMBER,星遗物-『星柜』,4,Rare,自奏,60,0,2,4,①：这张卡召唤成功时，自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,Enter:Revive:HasDiedMumber:
+1235,MUMBER,星遗物-『星枪』,5,Limited,自奏,100,0,4,4,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。使1名敌方角色的攻击力下降3点。,None,Enter:BuffEnemy:None:-3
+1236,MUMBER,星遗物-『星盾』,4,Rare,自奏,60,0,0,6,①：这张卡召唤成功时才能发动。自己恢复5点生命值。,None,Enter:HealPlayer:None:5
+1237,MUMBER,星神器 造物主机构,5,Limited,自奏,100,0,5,5,①：这张卡召唤成功时才能发动。对双方场上所有角色各造成1点伤害。,None,Enter:DamageAll:None:1
+1238,MUMBER,星遗物-『星杯』,3,Rare,自奏,60,0,1,3,①：这张卡被破坏送去墓地时才能发动。从牌堆检索1名具有「召唤成功时」效果的角色加入手牌。,None,Died:SearchMumberTrigger:None:3
+1239,SPELL,对星遗物的抵抗,2,Common,自奏,30,0,0,0,①：敌方场上有角色存在的场合才能发动。破坏1名敌方角色。,None,None:DestoryEnemy:HasEnemy:
+1240,SPELL,星遗物的选托,2,Common,自奏,30,0,0,0,①：对敌方场上所有角色各造成2点伤害。,None,None:DamageAllEnemy:None:2
+1241,SPELL,与星遗物的邂逅,3,Rare,自奏,60,0,0,0,①：发动后，自己场上全体角色的攻击力和生命值各上升1点。,None,None:BuffAlliesAll:TwoMumber:1
+1242,SPELL,星遗物引导的终点,2,Rare,自奏,60,0,0,0,①：从牌堆检索1名部署费用4以上的角色加入手牌。,None,None:SearchMumberCostUp:None:4
+1243,SPELL,星遗物的低语,1,Common,自奏,30,0,0,0,①：发动后，自己增加1点当前部署费用。,None,None:AddCost:None:1
+1244,SPELL,投射于星遗物的暗影,3,Rare,自奏,60,0,0,0,①：发动后，自己的部署费用上限提高2点。,None,None:AddCostMax:None:2
+1245,SPELL,星遗物的机忆,2,Common,自奏,30,0,0,0,①：从牌堆检索1名部署费用2以上的角色加入手牌。,None,None:SearchMumberCostUp:None:2
+1246,SPELL,星遗物的对焉,2,Rare,自奏,60,0,0,0,①：敌方场上有角色存在的场合才能发动。使1名敌方角色返回持有者手牌。,None,None:EnemyBackHand:HasEnemy:
+1247,MUMBER,星遗物-『星铠』,4,Rare,自奏,60,0,3,4,①：这张卡召唤成功时才能发动。从牌堆检索1名部署费用4以上的角色加入手牌。,None,Enter:SearchMumberCostUp:None:4
+1248,SPELL,响彻于星遗物的残叫,2,Rare,自奏,60,0,0,0,①：敌方场上有角色存在的场合才能发动。破坏1名敌方角色。,None,None:DestoryEnemy:HasEnemy:
+1249,SPELL,星遗物的守护龙,3,Rare,自奏,60,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,None:Revive:HasDiedMumber:
+1250,SPELL,星遗物的傀儡,1,Common,自奏,30,0,0,0,①：敌方场上有角色存在的场合才能发动。使1名敌方角色的效果无效化。,None,None:SlienceEnemy:HasEnemy:
+1251,SPELL,星遗物引导的前路,3,Limited,自奏,100,0,0,0,①：发动后，自己场上全体角色的生命值上升2点。,None,None:BuffAlliesAll:ThreeMoreHand:0
+1252,SPELL,围绕着星遗物的战斗,1,Common,自奏,30,0,0,0,①：敌方场上有角色存在的场合才能发动。使1名敌方角色的攻击力和生命值各下降2点。,None,None:BuffEnemy:-2:-2
+1253,MUMBER,星遗物-『星杖』,4,Rare,自奏,60,0,1,5,①：这张卡召唤成功时，自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,Enter:Revive:HasDiedMumber:
+1254,SPELL,星遗物的加护,1,Common,自奏,30,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地选1名角色加入手牌。,None,None:DigMumber:HasDiedMumber:
+1255,SPELL,沉睡于星遗物的深层,2,Rare,自奏,60,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,None:Revive:HasDiedMumber:
+1256,SPELL,星遗物的继承者,1,Common,自奏,30,0,0,0,①：自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,None:Revive:HasDiedMumber:
+1257,MUMBER,苍穹之机界骑士,4,Rare,自奏,60,0,3,4,①：这张卡召唤成功时才能发动。自己的攻击力和生命值各上升1点。,None,Enter:BuffSelf:TwoMumber:1
+1258,MUMBER,紫宵之机界骑士,4,Rare,自奏,60,0,3,3,①：这张卡召唤成功时才能发动。对敌方场上所有角色各造成1点伤害。,None,Enter:DamageAllEnemy:None:1
+1259,MUMBER,黄华之机界骑士,4,Rare,自奏,60,0,3,3,①：这张卡召唤成功时才能发动。这张卡可以再攻击1次。,None,Enter:AttackAgain:None:
+1260,MUMBER,红莲之机界骑士,4,Rare,自奏,60,0,3,3,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。破坏1名敌方角色。,None,Enter:DestoryEnemy:HasEnemy:
+1261,MUMBER,翠岚之机界骑士,3,Common,自奏,30,0,2,3,①：这张卡召唤成功时，自己墓地有角色存在的场合才能发动。从自己墓地选1名角色加入手牌。,None,Enter:DigMumber:HasDiedMumber:
+1262,MUMBER,绀碧之机界骑士,5,Rare,自奏,60,0,4,4,①：这张卡召唤成功时才能发动。自己的攻击力和生命值各上升1点。,None,Enter:BuffSelf:TwoMumber:1
+1263,MUMBER,灯影之机界骑士,4,Common,自奏,30,0,1,6,①：这张卡召唤成功时，以自己场上1名角色为对象才能发动。恢复那名角色2点生命值。,None,Enter:HealAlly:None:2
+1264,MUMBER,明星之机械骑士,3,Rare,自奏,60,0,2,3,①：这张卡召唤成功时才能发动。从牌堆检索1名具有「召唤成功时」效果的角色加入手牌。,None,Enter:SearchMumberTrigger:None:3
+1265,MUMBER,星痕之机界骑士,5,Limited,自奏,100,0,4,4,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。破坏1名敌方角色。,None,Enter:DestoryEnemy:HasEnemy:
+1266,MUMBER,大君主之圣像骑士,5,Limited,自奏,100,0,4,5,①：这张卡召唤成功时，敌方场上有角色存在的场合才能发动。使1名敌方角色的效果无效化。,None,Enter:SlienceEnemy:HasEnemy:
+1267,SPELL,圣像骑士的圣战,3,Rare,自奏,60,0,0,0,①：以自己场上1名角色为对象才能发动。那名角色的攻击力上升2，生命值上升1。,None,None:BuffAlly:TwoMumber:2
+1268,MUMBER,机怪虫之圣像骑士,2,Common,自奏,30,0,0,3,①：这张卡召唤成功时才能发动。从牌堆检索1名部署费用3以上的角色加入手牌。,None,Enter:SearchMumberCostUp:None:3
+1269,MUMBER,星杯剑士 奥拉姆,3,Rare,自奏,60,0,3,3,①：这张卡召唤成功时，自己墓地有角色存在的场合才能发动。从自己墓地特殊召唤1名角色。,None,Enter:Revive:HasDiedMumber:
+1270,MUMBER,星杯的神子 夏娃,3,Rare,自奏,60,0,2,3,①：这张卡召唤成功时才能发动。从牌堆检索1名具有「召唤成功时」效果的角色加入手牌。,None,Enter:SearchMumberTrigger:None:3
+1301,MUMBER,古遗物-勇士盾,3,Limited,NPC奖励牌,0,1,1,5,守护,Guard,
+1302,SPELL,盾碎,3,Limited,NPC奖励牌,0,1,0,0,对敌方场上所有角色造成2点伤害。,None,None:DamageAllEnemy:None:2
+1303,SPELL,闪电风暴,6,Limited,NPC奖励牌,0,1,0,0,对敌方场上所有角色造成4点伤害。,None,None:DamageAllEnemy:None:4
+1304,MUMBER,古遗物-神盾,4,Limited,NPC奖励牌,0,1,0,6,守护 己方回合结束时，自身攻击力增加1。,Guard,End:BuffSelf:None:1;0
+1305,MUMBER,巨盾守卫者,2,Limited,NPC奖励牌,0,1,0,4,守护,Guard,
+1306,SPELL,非常食,2,Limited,NPC奖励牌,0,1,0,0,己方主角恢复5点生命值。,None,None:HealPlayer:None:5;0
+1307,SPELL,恩惠之雨,1,Limited,NPC奖励牌,0,1,0,0,双方主角各恢复4点生命值。,None,None:HealPlayer:None:4;2

@@ -20,7 +20,7 @@ public class CardEffectDrawer : PropertyDrawer
         "对随机[数量]名敌方角色各造成[伤害]点伤害", "对敌方场上所有角色各造成[伤害]点伤害", "修改1名敌方角色的攻击力[攻击变化]和生命值[生命变化]", "随机恢复[数量]名友方角色各[治疗量]点生命值", "使1名敌方角色的效果无效化",
         "使场上1张卡返回持有者手牌", "从自己墓地选1名角色加入手牌", "破坏1名敌方角色", "从牌堆检索1名部署费用[费用下限]以上的角色加入手牌", "",
         "从牌堆检索1名具有[检索的触发时点]效果的角色加入手牌", "", "从自己墓地特殊召唤1名角色", "增加自己[增加费用]点当前部署费用", "使1名友方角色返回手牌，自己增加[增加费用]点部署费用",
-        "修改1名生命值2以下的友方角色的攻击力[攻击变化]和生命值[生命变化]", "使这张卡可以再次攻击", "随机使敌方把[弃牌数]张手牌送去墓地", "把自己[弃牌数]张手牌送去墓地，然后抽[抽牌数]张卡", "恢复玩家[治疗量]点生命值"
+        "修改1名生命值2以下的友方角色的攻击力[攻击变化]和生命值[生命变化]", "使这张卡可以再次攻击", "随机使敌方把[弃牌数]张手牌送去墓地", "把自己[弃牌数]张手牌送去墓地，然后抽[抽牌数]张卡", "恢复主角[治疗量]点生命值（可选对象）"
     };
 
     // 发动条件的中文名，下标对应 ConditionType，没有对应枚举值的留空
@@ -29,6 +29,7 @@ public class CardEffectDrawer : PropertyDrawer
         "无", "自己场上恰好有2名角色", "自己手牌3张以上", "", "敌方场上有角色", "自己场上有角色", "自己墓地有角色"
     };
 
+    private static readonly string[] healTargetNames = { "己方主角", "敌方主角", "双方主角" }; // 主角治疗对象的显示名
     private static readonly string[] triggerLabels; // 触发时点下拉框的显示名
     private static readonly int[] triggerValues; // 触发时点下拉框对应的枚举值
     private static readonly string[] effectLabels; // 效果种类下拉框的显示名
@@ -70,8 +71,9 @@ public class CardEffectDrawer : PropertyDrawer
             case EffectType.DamageAll:
                 return new[] { "伤害" };
             case EffectType.HealAlly:
-            case EffectType.HealPlayer:
                 return new[] { "治疗量" };
+            case EffectType.HealPlayer:
+                return new[] { "治疗量", "治疗对象" };
             case EffectType.Draw:
                 return new[] { "抽牌数" };
             case EffectType.DropEnemyHand:
@@ -127,13 +129,19 @@ public class CardEffectDrawer : PropertyDrawer
         EffectType effectType = (EffectType)effectProperty.intValue;
         string[] paramNames = GetParamNames(effectType);
         // 参数个数由效果种类决定，换效果时自动对齐
-        if (valueProperty.arraySize != paramNames.Length) valueProperty.arraySize = paramNames.Length;
+        int previousCount = valueProperty.arraySize; // 修改前的参数数量
+        if (previousCount != paramNames.Length) valueProperty.arraySize = paramNames.Length;
+        if (effectType == EffectType.HealPlayer && previousCount < 2)
+            valueProperty.GetArrayElementAtIndex(1).intValue = 0;
         for (int i = 0; i < paramNames.Length; i++)
         {
             SerializedProperty element = valueProperty.GetArrayElementAtIndex(i);
-            element.intValue = effectType == EffectType.SearchMumberTrigger
-                ? EditorGUI.IntPopup(rect, paramNames[i], element.intValue, triggerLabels, triggerValues)
-                : EditorGUI.IntField(rect, paramNames[i], element.intValue);
+            if (effectType == EffectType.SearchMumberTrigger)
+                element.intValue = EditorGUI.IntPopup(rect, paramNames[i], element.intValue, triggerLabels, triggerValues);
+            else if (effectType == EffectType.HealPlayer && i == 1)
+                element.intValue = EditorGUI.Popup(rect, paramNames[i], element.intValue, healTargetNames);
+            else
+                element.intValue = EditorGUI.IntField(rect, paramNames[i], element.intValue);
             rect.y += step;
         }
 

@@ -30,19 +30,6 @@ MonoBehaviour:
     text: "你的怀疑能不能稍微讲点概率学……我只是想问一下今天赛区的通行限制。"
   - speakerId: rebecca
     text: "目前全线通畅！不过只要石桥那边有一点动静，我随时准备启动全城封锁令，你最好时刻保持警惕！"
-  eventDialogue:
-  - speakerId: rebecca
-    text: "停步！嫌疑人雫！你踏入档案室的左脚倾斜了五度，这显然是企图潜入销毁证据的心虚步态！"
-  - speakerId: shizuku
-    text: "我只是来查下一轮比赛的场地限制。还有，那边的梯子螺丝松了，你最好扶好。"
-  - speakerId: rebecca
-    text: "关于三年前石桥那对搭档的档案，为什么偏偏在今天被抽走了两页？真相只有一个：就是你为了掩盖桥下的异常！"
-  - speakerId: shizuku
-    text: "借阅记录上最后签字的是商人，时间是今天上午九点。你下定论前，哪怕多低头看一眼呢？"
-  - speakerId: rebecca
-    text: "好的！关于你的指控全部作废！转为将商人列为头号嫌疑人！陪我打一场模拟推演战！"
-  - speakerId: shizuku
-    text: "……你改口的速度如果能分一半给打牌的思考时间，风纪部大概早就天下太平了。"
   normal:
   - speakerId: rebecca
     text: "你找我？先说好，桥边的传闻我还没查完。"

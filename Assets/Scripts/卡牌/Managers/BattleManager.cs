@@ -111,6 +111,7 @@ public class BattleManager : MonoBehaviour
             turn = turn,
             tutorialStep = Tutorial.Step,
             randomStateJson = JsonUtility.ToJson(UnityEngine.Random.state),
+            randomSeed = LaunchContext != null ? LaunchContext.randomSeed : 0,
             activePlayerId = curPlayer != null ? curPlayer.playerId : (_mainPlayer != null ? _mainPlayer.playerId : 0)
         };
 
@@ -137,6 +138,59 @@ public class BattleManager : MonoBehaviour
         return snapshot;
     }
 
+    // 导出供实验模拟器使用的纯数据状态。
+    public ExperimentBattleState ExportExperimentState()
+    {
+        BattleSnapshot snapshot = ExportSnapshot();
+        ExperimentBattleState state = new ExperimentBattleState
+        {
+            turn = snapshot.turn,
+            activePlayerId = snapshot.activePlayerId,
+            randomSeed = snapshot.randomSeed
+        };
+        int instanceId = 1;
+        foreach (BattlePlayerSnapshot playerSnapshot in snapshot.players)
+        {
+            ExperimentPlayerState player = new ExperimentPlayerState
+            {
+                playerId = playerSnapshot.playerId,
+                health = playerSnapshot.health,
+                healthMax = playerSnapshot.healthMax,
+                cost = playerSnapshot.cost,
+                costMax = playerSnapshot.costMax
+            };
+            foreach (BattleCardSnapshot card in playerSnapshot.cards)
+            {
+                CardData runtimeData = GM.Ins.BM.GetRuntimeCardData(card.cardId);
+                ExperimentCardState cardState = new ExperimentCardState
+                {
+                    instanceId = instanceId++,
+                    cost = runtimeData.cost,
+                    cardType = runtimeData.cardType,
+                    passiveType = runtimeData.passiveType,
+                    attack = card.attack,
+                    health = card.health,
+                    healthMax = card.healthMax,
+                    ableAttack = card.ableAttack,
+                    ableCast = card.ableCast,
+                    silenced = card.silenced
+                };
+                foreach (CardEffect effect in runtimeData.effects)
+                    cardState.effects.Add(new ExperimentEffectState { triggerType = effect.triggerType, effectType = effect.effectType, effectCondition = effect.effectCondition, values = effect.effectValue == null ? null : (int[])effect.effectValue.Clone() });
+                List<ExperimentCardState> destination = card.state switch
+                {
+                    CardState.Deck => player.deck,
+                    CardState.Hand => player.hand,
+                    CardState.Field => player.field,
+                    _ => player.grave
+                };
+                destination.Add(cardState);
+            }
+            state.players.Add(player);
+        }
+        return state;
+    }
+
     // 把一批卡牌追加进玩家快照
     private void AddCardSnapshots(BattlePlayerSnapshot playerSnapshot, IEnumerable<CardController> cards)
     {
@@ -153,7 +207,8 @@ public class BattleManager : MonoBehaviour
                 healthMax = card.mumberHpMax,
                 ableAttack = card.ableAttack,
                 ableCast = card.ableCast,
-                silenced = card.isSlience
+                silenced = card.isSlience,
+                publicToOpponent = card.isPublicToOpponent
             });
         }
     }
@@ -194,6 +249,7 @@ public class BattleManager : MonoBehaviour
                 card.ableAttack = cardSnapshot.ableAttack;
                 card.ableCast = cardSnapshot.ableCast;
                 card.isSlience = cardSnapshot.silenced;
+                card.isPublicToOpponent = cardSnapshot.publicToOpponent;
                 if (card.cardDisplay != null)
                 {
                     card.cardDisplay.ShowBack(cardSnapshot.state == CardState.Deck ||
@@ -319,7 +375,9 @@ public class BattleManager : MonoBehaviour
     public void AttackCard(CardController attacker, CardController target)
     {
         if (attacker == null || target == null || attacker.cardData == null || target.cardData == null) return;
+        if (!attacker.ableAttack || !IsAttackableTarget(target)) return;
         if (attacker.player.isMainPlayer && !Tutorial.Allows(TutorialAction.AttackCard, attacker, target)) return;
+        Debug.Log($"{attacker.player.playerId}攻击{target.cardData.name}");
         NoteAction(0.9f);
         if (GM.Ins != null && GM.Ins.AM != null) GM.Ins.AM.PlayAudio(attacker.cardData.attackAudio);
         attacker.ableAttack = false;
@@ -367,6 +425,7 @@ public class BattleManager : MonoBehaviour
     public void AttackPlayer(CardController attacker, PlayerController player)
     {
         if (attacker == null || player == null || attacker.cardData == null) return;
+        if (!attacker.ableAttack || !IsAttackablePlayer(player)) return;
         if (attacker.player.isMainPlayer && !Tutorial.Allows(TutorialAction.AttackPlayer, attacker)) return;
         NoteAction(0.9f);
         if (GM.Ins != null && GM.Ins.AM != null) GM.Ins.AM.PlayAudio(attacker.cardData.attackAudio);
@@ -450,6 +509,7 @@ public class BattleManager : MonoBehaviour
     public void DrawCard(PlayerController player, int num)
     {
         if (player == null || player.hands == null || player.deckCards == null) return;
+        List<CardController> drawnCards = new List<CardController>();
         for (int i = 0; i < num; i++)
         {
             if (player.deckCards.Count == 0)
@@ -460,13 +520,14 @@ public class BattleManager : MonoBehaviour
                 continue;
             }
             CardController card = player.deckCards[0];
-            player.hands.AddCard(card);
+            drawnCards.Add(card);
             card.cardState = CardState.Hand;
             if (card.cardDisplay != null) card.cardDisplay.UpdateDisplay();
             player.deckCards.RemoveAt(0);
             if (card.cardDisplay != null) card.cardDisplay.ShowBack(!player.isMainPlayer);
             if (GM.Ins != null && GM.Ins.AM != null) GM.Ins.AM.PlayAudio(AudioType.DrawCard);
         }
+        player.hands.AddCards(drawnCards);
     }
 
     // 结算胜负并显示结果

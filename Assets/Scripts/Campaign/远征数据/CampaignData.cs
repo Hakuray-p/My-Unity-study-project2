@@ -34,6 +34,14 @@ public enum BattleOutcome
     PlayerLoss = 2
 }
 
+// 事件完成所需的后续类型。
+public enum CampaignEventType
+{
+    Dialogue = 0,
+    Investigation = 1,
+    Battle = 2
+}
+
 // 一座城市的静态配置，来自 CampaignCatalog，存档里不保存
 [Serializable]
 public class CityData
@@ -72,8 +80,11 @@ public class CampaignEventData
     public string eventId; // 事件标识，存档里按它记录做没做过
     public string cityId; // 属于哪座城市
     public string displayName; // 界面上显示的事件名
-    public bool dialogueOnly; // 是否只通过角色对话完成
-    [TextArea] public string startText; // 刚开始时的描述
+    public CampaignEventType eventType; // 事件后续类型
+    public string eventBattleMatchId; // 事件战斗使用的对手模板，不计入普通赛事
+    public DialogueLine[] eventDialogue; // 事件开始时的集中对白
+    public DialogueLine[] completionDialogue; // 事件完成后的对白与回顾
+    public DialogueLine[] defeatDialogue; // 事件战斗失败后的对白
     [TextArea] public string objectiveText; // 当前目标的描述
     [TextArea] public string completeText; // 完成后的描述
     [TextArea] public string reviewText; // 做完之后再回来看的描述
@@ -124,6 +135,7 @@ public class BattleCardSnapshot
     public bool ableAttack; // 当时能不能攻击
     public bool ableCast = true; // 当时能不能发动主动技能
     public bool silenced; // 当时是否被沉默
+    public bool publicToOpponent; // 当时是否已经向对手公开卡牌信息
 }
 
 // 战斗里一个玩家的状态快照
@@ -149,6 +161,7 @@ public class BattleSnapshot
     public PracticeTutorialStep tutorialStep; // 本场教学的稳定步骤
     public int activePlayerId; // 该谁行动
     public string randomStateJson; // 随机数生成器的状态
+    public int randomSeed; // 本场固定随机种子
     public List<BattlePlayerSnapshot> players = new List<BattlePlayerSnapshot>(); // 双方玩家
 }
 
@@ -182,7 +195,7 @@ public class BattleResult
 [Serializable]
 public class CampaignSaveData
 {
-    public int version = 9; // 存档版本号，改存档结构时要往上加
+    public int version = 10; // 存档版本号，改存档结构时要往上加
     public bool practiceTutorialHandled; // 是否已完成、跳过或无需首次教学
     public bool pendingPracticeTutorial; // 未结束的比赛是否为教学牌局
     public string currentCityId; // 玩家当前在哪座城市
@@ -197,4 +210,5 @@ public class CampaignSaveData
     public List<CardHoloVariantSaveData> cardHoloVariants = new List<CardHoloVariantSaveData>(); // 每张 UR 卡的颜色
     public BattleSnapshot pendingBattle; // 没打完的战斗，有值就能接着打
     public string pendingMatchId; // 没打完的是哪场比赛
+    public string pendingEventBattleId; // 没打完的事件战斗对应的事件
 }

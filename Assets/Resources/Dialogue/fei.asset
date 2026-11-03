@@ -30,19 +30,6 @@ MonoBehaviour:
     text: "……你脑补的画面未免太暴力了。我是来确认下午集合地点的，别整天脑子里只有抽卡砍人。"
   - speakerId: fei
     text: "少啰嗦！真正的牌手用刀剑和手牌说话！不打就别站在我剑风能扫到的范围内晃悠！"
-  eventDialogue:
-  - speakerId: fei
-    text: "迟到了两分十七秒！我不管企鹅发了什么场地延期通告，我的手早就发烫了！"
-  - speakerId: shizuku
-    text: "延期是因为刚才赛场魔力回流，企鹅在重新核验安全线。我来是想告诉你，今天的对决改到明天——"
-  - speakerId: fei
-    text: "闭嘴！约定就是约定，你人既然站在这里，手就别想插在口袋里当看客！拔卡！"
-  - speakerId: shizuku
-    text: "你总是把自己的兴致排在所有规则前面。"
-  - speakerId: fei
-    text: "瞻前顾后的人抽出来的卡也是软绵绵的！雫，你打牌的时候根本没在看我！"
-  - speakerId: shizuku
-    text: "……说我软绵绵？很好。这场不算在正式赛程里，但我会让你知道，尊重对手和遵守规则到底哪个更重要。"
   normal:
   - speakerId: fei
     text: "雫！来得正好，要不要打一局？"

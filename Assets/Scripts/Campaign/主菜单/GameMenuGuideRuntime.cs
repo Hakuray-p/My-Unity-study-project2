@@ -78,7 +78,7 @@ public sealed class GameMenuGuideView : MonoBehaviour
         panelRect.anchoredPosition = Vector2.zero;
         panelRect.sizeDelta = new Vector2(700f, 520f);
         Image panelImage = panelObject.GetComponent<Image>();
-        panelImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        panelImage.sprite = CreateSolidSprite();
         panelImage.color = new Color(0.09f, 0.1f, 0.13f, 0.97f);
         CreateText(panelObject.transform, "Title", "操作说明", new Vector2(620f, 54f), new Vector2(0f, 214f), 32f, TextAlignmentOptions.Center, fontAsset);
         string guideText = "城市\n方向键 / WASD    移动角色\nE                 对话、调查或交互\nB                 打开卡组管理\nEsc               关闭当前面板或打开暂停菜单\n\n战斗\n鼠标左键          点击按钮、拖动卡牌、选择目标\n拖动卡牌          将卡牌打出到己方场地或选择目标\n拖动己方单位      选择攻击目标\n结束回合按钮      结束当前回合\n\n对话中点击对话框或继续按钮，可以显示下一句。";
@@ -122,11 +122,20 @@ public sealed class GameMenuGuideView : MonoBehaviour
         rectTransform.anchoredPosition = position;
         rectTransform.sizeDelta = new Vector2(160f, 42f);
         Image image = buttonObject.GetComponent<Image>();
-        image.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        image.sprite = CreateSolidSprite();
         image.color = new Color(0.22f, 0.28f, 0.36f, 1f);
         Button button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
         CreateText(buttonObject.transform, "Text", value, new Vector2(150f, 38f), Vector2.zero, 19f, TextAlignmentOptions.Center, fontAsset);
         return button;
+    }
+
+    // 创建不依赖 Unity 内置 PSD 资源的纯色 UI 图片。
+    private Sprite CreateSolidSprite()
+    {
+        Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        texture.SetPixel(0, 0, Color.white);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f));
     }
 }

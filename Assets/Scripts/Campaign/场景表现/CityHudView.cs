@@ -1,14 +1,14 @@
 using TMPro;
 using UnityEngine;
 
-// 显示城市积分、金币和附近角色的交谈提示。
+// 显示城市积分、金币和附近目标的交互提示。
 public sealed class CityHudView : MonoBehaviour
 {
     [SerializeField] private TMP_Text pointsText; // 当前赛事积分
     [SerializeField] private TMP_Text goldText; // 当前金币
     [SerializeField] private TMP_Text statusText; // 城市临时消息
-    [SerializeField] private GameObject interactionPrompt; // 按 E 交谈提示
-    [SerializeField] private TMP_Text interactionText; // 当前可交谈角色的名字
+    [SerializeField] private GameObject interactionPrompt; // 按 E 交互提示
+    [SerializeField] private TMP_Text interactionText; // 当前交谈或调查的说明
 
     // 从现有存档数据刷新数值和临时消息。
     public void Refresh(int points, int gold, string status)
@@ -18,11 +18,11 @@ public sealed class CityHudView : MonoBehaviour
         statusText.text = status;
     }
 
-    // 只在附近有可交谈角色且允许交互时显示提示。
-    public void ShowInteraction(WorldInteractionActor actor)
+    // 共用按 E 提示，调查优先于附近角色的交谈。
+    public void ShowInteraction(WorldInteractionActor actor, bool canInvestigate)
     {
-        bool visible = actor != null;
+        bool visible = canInvestigate || actor != null;
         if (interactionPrompt.activeSelf != visible) interactionPrompt.SetActive(visible);
-        if (visible) interactionText.text = "与" + actor.dialogue.displayName + "交谈";
+        if (visible) interactionText.text = canInvestigate ? "调查" : "与" + actor.dialogue.displayName + "交谈";
     }
 }

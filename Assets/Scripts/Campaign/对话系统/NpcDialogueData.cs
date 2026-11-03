@@ -29,9 +29,9 @@ public class NpcDialogueData : ScriptableObject
     public string storyEventId = "first_light_event_01"; // 推进角色剧情的事件
     public WorldInteractionType interactionType; // 角色提供的交互类型
     public string eventId; // 角色负责接取的事件
+    public bool chatStartsEvent; // 是否通过闲聊按钮进入个人事件
     public DialogueLine[] sceneChat; // 场景闲聊
     public DialogueLine[] interaction; // 按 E 交互
-    public DialogueLine[] eventDialogue; // 角色专属事件剧情
     public DialogueLine[] normal; // 普通交谈
     public DialogueLine[] afterEvent; // 调查完成后的交谈
     public DialogueLine[] ending; // 本城故事收尾

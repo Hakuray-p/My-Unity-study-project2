@@ -30,21 +30,6 @@ MonoBehaviour:
     text: "只是在城里散步复盘，顺便看看某个喜欢站在高处吹风的红衣弓兵会不会被风吹感冒。"
   - speakerId: archer
     text: "多余的善意。有闲心担心别人的体温，不如去把你卡组里那些华而不实的展开组件拆掉换成防御符文。"
-  eventDialogue:
-  - speakerId: archer
-    text: "上来得太慢了。爬七十二级台阶用了整整一分半，呼吸频率乱了三次。换作实战，你已经死在射程盲区里了。"
-  - speakerId: shizuku
-    text: "我不是来和你比刺客基本功的。商人说，三年前坐在弃权席上看完全程的人，除了他，就是你。"
-  - speakerId: archer
-    text: "……老东西嘴真碎。"
-  - speakerId: shizuku
-    text: "你白天说那是你的失误。可如果你只是旁观者，弃权是别人的选择，你有什么好失误的？"
-  - speakerId: archer
-    text: "那场比赛原本是我的晋级战。我的对手没有来，只留下一封弃权信。我看着另一个人在雨里的桥头站了一夜，却连一句‘要不要打一场’都没问出口。"
-  - speakerId: shizuku
-    text: "所以你现在一直站在最高处，也是怕再错过什么？"
-  - speakerId: archer
-    text: "少自以为是。抽卡吧，雫。让我看看，现在的你配不配去解开那对搭档留在桥下的执念。"
   normal:
   - speakerId: archer
     text: "你的卡组想解决什么问题？"

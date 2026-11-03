@@ -47,7 +47,7 @@ public enum EffectType
     AttackAgain = 29,// 允许再次攻击
     DropEnemyHand = 30,// 使敌方随机弃牌
     DropAndDraw = 31,// 弃牌后抽牌
-    HealPlayer = 32,// 治疗博士
+    HealPlayer = 32,// 按配置治疗主角
 }
 
 

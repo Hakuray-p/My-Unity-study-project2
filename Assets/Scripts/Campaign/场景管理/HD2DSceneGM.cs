@@ -96,9 +96,9 @@ public sealed class HD2DSceneGM : MonoBehaviour
     // 商店开着时不响应世界交互
     private void TickWorldInteractions()
     {
-        if (shopPanel.IsOpen) return;
-        if (eventGM != null) eventGM.Tick();
-        if (dialogueGM != null) dialogueGM.Tick();
+        if (shopPanel.IsOpen || SceneFlowService.IsLoading) return;
+        if (!dialogueGM.IsOpen && eventGM.Tick()) return;
+        dialogueGM.Tick();
     }
 
     // 按 B 进卡组管理场景，商店或对话开着时不响应
@@ -122,9 +122,9 @@ public sealed class HD2DSceneGM : MonoBehaviour
         }
         ApplyCameraFollow();
         cityGuide.SetVisible(worldInitialized && !dialogueGM.IsOpen && !shopPanel.IsOpen && !pauseGM.IsOpen && !SceneFlowService.IsLoading);
-        bool canTalk = worldInitialized && !dialogueGM.IsOpen && !shopPanel.IsOpen && !pauseGM.IsOpen &&
-            !SceneFlowService.IsLoading && Time.timeScale > 0f;
-        cityHud.ShowInteraction(canTalk ? dialogueGM.NearbyActor : null);
+        bool canInteract = worldInitialized && !dialogueGM.IsOpen && !shopPanel.IsOpen && !pauseGM.IsOpen &&
+            !SceneFlowService.IsLoading && !eventGM.IsResolving && Time.timeScale > 0f;
+        cityHud.ShowInteraction(canInteract ? dialogueGM.NearbyActor : null, canInteract && eventGM.NearbyPoint != null);
     }
 
     // 场景对象上缺哪个管理器就补哪个

@@ -21,6 +21,7 @@ public class TargetManager : MonoBehaviour
 
     private Transform _origionParent; // 选择前卡牌所在的父节点
     private bool _finishShowBack = true; // 选完后要不要把牌面翻回去
+    private bool _restoreSelectedCards = true; // 选完后是否恢复候选卡的原父节点
 
     // 选择状态
     private int selectNum; // 需要选择的数量
@@ -73,7 +74,7 @@ public class TargetManager : MonoBehaviour
     }
 
     // 结束选目标，把候选卡放回原位
-    private void SelectFinish(bool showBack = true)
+    private void SelectFinish(bool showBack = true, bool restoreParent = true)
     {
         _isSelecting = false;
         if (selectIcon != null) selectIcon.SetActive(false);
@@ -81,7 +82,7 @@ public class TargetManager : MonoBehaviour
         {
             card.cardDisplay.ShowSpecial(false);
             card.cardDisplay.SetBaseScale(1f);
-            if (_origionParent != null)
+            if (restoreParent && _restoreSelectedCards && _origionParent != null)
             {
                 card.transform.SetParent(_origionParent);
                 card.transform.localPosition = Vector3.zero;
@@ -90,6 +91,12 @@ public class TargetManager : MonoBehaviour
         }
 
         _origionParent = null;
+    }
+
+    // 设置当前选牌完成后是否恢复已选卡的原父节点
+    public void SetSelectedCardsParentRestore(bool restoreSelectedCards)
+    {
+        _restoreSelectedCards = restoreSelectedCards;
     }
 
     // 打开墓地这类只看的列表，点一下屏幕或按 Esc 收起
@@ -146,7 +153,7 @@ public class TargetManager : MonoBehaviour
     /// </summary>
     public void SelectFormList(PlayerController effectPlayer
         , List<CardController> targetCards,
-        int num, UnityAction<TargetPack> finishCallBack, bool showBack = true, string prompt = "")
+        int num, UnityAction<TargetPack> finishCallBack, bool showBack = true, string prompt = "", bool restoreSelectedCards = true)
     {
         if (targetCards == null) targetCards = new List<CardController>();
         if (finishCallBack == null) return;
@@ -155,14 +162,15 @@ public class TargetManager : MonoBehaviour
         _targetCards = targetCards;
         _origionParent = null;
         _finishShowBack = showBack;
+        _restoreSelectedCards = restoreSelectedCards;
         if (effectPlayer is AIController ai)
         {
             DOVirtual.DelayedCall(0.5f, () =>
             {
                 if (_callbackInvoked) return;
-                SelectFinish(showBack);
+                SelectFinish(showBack, false);
                 _callbackInvoked = true;
-                finishCallBack.Invoke(ai.RandomSelect(targetCards, num));
+                finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, false));
             });
         }
         else
@@ -170,6 +178,7 @@ public class TargetManager : MonoBehaviour
             _targetPack = new TargetPack();
             selectNum = Math.Min(num, targetCards.Count);
             _origionParent = targetCards.Count > 0 ? targetCards[0].transform.parent : null;
+            _restoreSelectedCards = restoreSelectedCards;
             selectContainer.ShowSelect(targetCards, prompt);
             if (selectNum > 0)
             {
@@ -193,7 +202,7 @@ public class TargetManager : MonoBehaviour
     /// <param name="finishCallBack">选择完成后的回调</param>
     public void StartSelectFieldCards(PlayerController effectPlayer
         , List<CardController> targetCards,
-        int num, UnityAction<TargetPack> finishCallBack)
+        int num, UnityAction<TargetPack> finishCallBack, int effectValue = 0, bool enemyTarget = true)
     {
         if (targetCards == null) targetCards = new List<CardController>();
         if (finishCallBack == null) return;
@@ -204,10 +213,10 @@ public class TargetManager : MonoBehaviour
         {
             DOVirtual.DelayedCall(0.5f, () =>
             {
-                SelectFinish();
+                SelectFinish(true, false);
                 if (_callbackInvoked) return;
                 _callbackInvoked = true;
-                finishCallBack.Invoke(ai.RandomSelect(targetCards, num));
+                finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, enemyTarget, effectValue));
             });
         }
         else

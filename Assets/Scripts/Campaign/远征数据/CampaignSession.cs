@@ -8,7 +8,7 @@ using UnityEngine;
 public class CampaignSession : MonoBehaviour
 {
     private const string SaveFileName = "campaign_save.json"; // 存档文件名，放在 persistentDataPath 下
-    private const int CurrentSaveVersion = 9; // 当前存档版本号，读档时用它判断要不要升级
+    private const int CurrentSaveVersion = 10; // 当前存档版本号，读档时用它判断要不要升级
     private bool battleReactionPending; // 本次战后回应是否尚未播放
     private static CampaignSession instance; // 全局单例
 
@@ -17,12 +17,12 @@ public class CampaignSession : MonoBehaviour
     public BattleOutcome LastBattleOutcome { get; private set; } // 上一场战斗的结果
     public string LastResolvedMatchId { get; private set; } // 上一场结算过的比赛 id
     public bool LastBattleResolved { get; private set; } // 上一场战斗是否已经结算
+    public string LastResolvedEventId { get; private set; } // 上一场事件战斗对应的事件
     public bool HasPendingBattleReaction => battleReactionPending; // 本次战后回应是否尚未播放
     public event Action ProgressChanged; // 进度变化时广播，界面靠它刷新
 
     public bool HasLegalDeck => State != null && IsLegalDeck(State.lastValidDeckCardIds); // 手上有没有一套合法卡组
-    public bool HasPendingBattle => State != null && State.pendingBattle != null &&
-                                    !string.IsNullOrEmpty(State.pendingBattle.matchId); // 有没有没打完的比赛
+    public bool HasPendingBattle => State != null && !string.IsNullOrEmpty(State.pendingMatchId); // 有没有没打完的比赛
 
     // 检查卡组是否合法，返回错误说明
     public string GetDeckValidationError(IList<int> deck)
@@ -102,6 +102,11 @@ public class CampaignSession : MonoBehaviour
     {
         reason = string.Empty;
         if (entry == null) { reason = "商品不存在"; return false; }
+        if (CampaignCatalog.GetCardData(entry.cardId)?.eventRewardOnly == true)
+        {
+            reason = "这张卡只能通过角色事件获得";
+            return false;
+        }
         if (CountOwnedCard(entry.cardId) >= 3) { reason = "同名卡最多 3 张"; return false; }
         if (State.currency < entry.price) { reason = "金币不足"; return false; }
         return true;
@@ -235,6 +240,16 @@ public class CampaignSession : MonoBehaviour
                 foreach (BattlePlayerSnapshot player in State.pendingBattle.players)
                     foreach (BattleCardSnapshot card in player.cards) card.ableCast = true;
         }
+        if (loadedVersion < 10)
+        {
+            foreach (CampaignEventData eventData in CampaignCatalog.Events)
+            {
+                if (eventData.eventId == "first_light_event_01" || eventData.eventId == State.pendingEventBattleId) continue;
+                CitySaveData cityState = GetCityState(eventData.cityId);
+                cityState.activeEventIds.Remove(eventData.eventId);
+                cityState.resolvedEventIds.Remove(eventData.eventId);
+            }
+        }
         if (loadedVersion != CurrentSaveVersion)
         {
             State.version = CurrentSaveVersion;
@@ -248,6 +263,7 @@ public class CampaignSession : MonoBehaviour
         State = CreateDefaultState();
         LastBattleOutcome = BattleOutcome.None;
         LastResolvedMatchId = null;
+        LastResolvedEventId = null;
         LastBattleResolved = false;
         battleReactionPending = false;
         Save();
@@ -335,10 +351,27 @@ public class CampaignSession : MonoBehaviour
         State.currentCityId = match.cityId;
         State.playerPosition = returnPosition;
         State.pendingMatchId = match.matchId;
+        State.pendingEventBattleId = null;
         State.pendingBattle = null;
         State.pendingPracticeTutorial = match.matchId == "first_light_practice" &&
             (replayTutorial || !State.practiceTutorialHandled && !IsMatchComplete(match.matchId));
+        LastResolvedEventId = null;
         LastBattleResolved = false;
+        battleReactionPending = false;
+        Save();
+    }
+
+    // 开始一场事件专属战斗，不使用普通赛事的前置和奖励。
+    public void BeginEventBattle(CampaignEventData eventData, MatchData match, Vector3 returnPosition)
+    {
+        State.currentCityId = eventData.cityId;
+        State.playerPosition = returnPosition;
+        State.pendingMatchId = match.matchId;
+        State.pendingEventBattleId = eventData.eventId;
+        State.pendingBattle = null;
+        State.pendingPracticeTutorial = false;
+        LastBattleResolved = false;
+        LastResolvedEventId = null;
         battleReactionPending = false;
         Save();
     }
@@ -359,12 +392,15 @@ public class CampaignSession : MonoBehaviour
         MatchData match = CampaignCatalog.GetMatch(State.pendingMatchId);
         if (match == null) return null;
 
+        int randomSeed = State.pendingBattle != null && State.pendingBattle.randomSeed != 0
+            ? State.pendingBattle.randomSeed
+            : StableSeed(State.pendingMatchId);
         return new BattleLaunchContext
         {
             matchId = match.matchId,
             cityId = match.cityId,
             returnScene = "One_City_DAY",
-            randomSeed = StableSeed(Guid.NewGuid().ToString("N")),
+            randomSeed = randomSeed,
             enemyDeckId = match.enemyDeckId,
             snapshot = State.pendingBattle,
             isTutorial = State.pendingPracticeTutorial
@@ -376,6 +412,8 @@ public class CampaignSession : MonoBehaviour
     {
         MatchData match = State == null ? null : CampaignCatalog.GetMatch(State.pendingMatchId);
         if (match == null) return null;
+        string eventId = State.pendingEventBattleId;
+        bool isEventBattle = !string.IsNullOrEmpty(eventId);
 
         var result = new BattleResult
         {
@@ -385,10 +423,24 @@ public class CampaignSession : MonoBehaviour
         };
         LastBattleOutcome = result.outcome;
         LastResolvedMatchId = match.matchId;
+        LastResolvedEventId = eventId;
         LastBattleResolved = true;
         battleReactionPending = true;
 
-        if (won)
+        if (isEventBattle)
+        {
+            if (won)
+            {
+                CampaignEventData eventData = CampaignCatalog.GetEvent(eventId);
+                if (ResolveEvent(eventData, out bool cardAdded))
+                {
+                    result.firstWin = true;
+                    result.gold = eventData.goldReward;
+                    if (cardAdded) result.rewardCardIds.Add(eventData.cardRewardId);
+                }
+            }
+        }
+        else if (won)
         {
             CitySaveData city = GetCityState(match.cityId);
             bool firstWin = !city.completedMatchIds.Contains(match.matchId);
@@ -418,13 +470,14 @@ public class CampaignSession : MonoBehaviour
                 city.championDefeated = true;
             }
         }
-        else
+        else if (!isEventBattle)
         {
             State.playerPosition = Vector3.zero;
         }
 
         State.pendingBattle = null;
         State.pendingMatchId = null;
+        State.pendingEventBattleId = null;
         State.pendingPracticeTutorial = false;
         Save();
         ProgressChanged?.Invoke();
@@ -438,8 +491,25 @@ public class CampaignSession : MonoBehaviour
     {
         if (string.IsNullOrEmpty(LastResolvedMatchId)) return false;
         MatchData match = CampaignCatalog.GetMatch(LastResolvedMatchId);
+        if (!string.IsNullOrEmpty(LastResolvedEventId))
+        {
+            CampaignEventData eventData = CampaignCatalog.GetEvent(LastResolvedEventId);
+            if (match != null && eventData != null)
+            {
+                BeginEventBattle(eventData, match, returnPosition);
+                return true;
+            }
+        }
         if (match == null || !CanStartMatch(match)) return false;
         BeginMatch(match, returnPosition);
+        return true;
+    }
+
+    // 读取并消耗上一场事件战斗的回城回应标记。
+    public bool ConsumeEventBattleReaction(string eventId)
+    {
+        if (!battleReactionPending || LastResolvedEventId != eventId) return false;
+        battleReactionPending = false;
         return true;
     }
 
@@ -499,6 +569,12 @@ public class CampaignSession : MonoBehaviour
             State.unlockedCityIds.Add(CampaignCatalog.Cities[0].cityId);
         if (!string.IsNullOrEmpty(State.pendingMatchId) && CampaignCatalog.GetMatch(State.pendingMatchId) == null)
         {
+            State.pendingMatchId = null;
+            State.pendingBattle = null;
+        }
+        if (!string.IsNullOrEmpty(State.pendingEventBattleId) && CampaignCatalog.GetEvent(State.pendingEventBattleId) == null)
+        {
+            State.pendingEventBattleId = null;
             State.pendingMatchId = null;
             State.pendingBattle = null;
         }

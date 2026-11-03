@@ -35,7 +35,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, damage);
     }
 
     // 选一个敌人加攻防
@@ -64,7 +64,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, 0, true);
     }
 
     // 选一个敌人直接消灭
@@ -89,7 +89,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, 0, false);
     }
 
     // 选一个敌人沉默
@@ -113,7 +113,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, 0, false);
     }
 
     // 选一个友军治疗
@@ -139,7 +139,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, heal, false);
     }
 
     // 选一个敌人弹回它的手牌
@@ -163,11 +163,12 @@ public partial class EffectManager
                 enemyPlayer.hands.AddCard(target);
                 target.cardState = CardState.Hand;
                 target.Init(target.cardData, target.player); // 重置状态
+                target.isPublicToOpponent = true;
                 target.cardDisplay.ShowBack(!enemyPlayer.isMainPlayer);
             }
 
             FinishStep();
-        });
+        }, 0, false);
     }
 
     // 选一张场上的牌（不含自己）弹回持有者手牌
@@ -203,6 +204,7 @@ public partial class EffectManager
                 targetPlayer.hands.AddCard(target);
                 target.cardState = CardState.Hand;
                 target.Init(target.cardData, target.player);
+                target.isPublicToOpponent = true;
                 target.cardDisplay.ShowBack(!targetPlayer.isMainPlayer);
             }
 
@@ -239,6 +241,7 @@ public partial class EffectManager
                 effectPlayer.hands.AddCard(target);
                 target.cardState = CardState.Hand;
                 target.cardDisplay.ShowBack(!effectPlayer.isMainPlayer);
+                target.isPublicToOpponent = true;
             }
 
             FinishStep();
@@ -305,7 +308,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, 0, false);
     }
 
     // 从牌堆检索一张费用达标的干员加入手牌
@@ -368,6 +371,7 @@ public partial class EffectManager
             player.hands.AddCard(target);
             target.cardState = CardState.Hand;
             target.cardDisplay.ShowBack(!player.isMainPlayer);
+            target.isPublicToOpponent = true;
             FinishStep();
         });
     }
@@ -433,7 +437,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, addAtk, false);
     }
 
     // 选若干张手牌弃掉，再抽等量的牌
@@ -455,7 +459,7 @@ public partial class EffectManager
             }
         }
 
-        GM.Ins.BM.TM.StartSelectFieldCards(effectPlayer, targetCards, dropNum, (targetPack) =>
+        GM.Ins.BM.TM.SelectFormList(effectPlayer, targetCards, dropNum, (targetPack) =>
         {
             foreach (var target in targetPack.cards)
             {
@@ -471,7 +475,7 @@ public partial class EffectManager
             GM.Ins.BM.DrawCard(effectPlayer, drawNum);
 
             FinishStep();
-        });
+        }, !effectPlayer.isMainPlayer);
     }
 
     #endregion

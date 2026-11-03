@@ -13,6 +13,7 @@ public class CardData
     public CardRarity rarity = CardRarity.Common; //实例化R卡
     public string archetype; // 阵营
     public int shopPrice; // 商店售价
+    public bool eventRewardOnly; // 是否仅通过事件奖励获得
     public int attack;// 攻击力
     public int health;  // 生命值
     public Sprite image;  // 图片

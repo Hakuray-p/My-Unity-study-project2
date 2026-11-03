@@ -247,10 +247,13 @@ public partial class EffectManager : MonoBehaviour
         FinishStep();
     }
 
-    // 治疗博士
+    // 按配置恢复主角生命，旧卡默认治疗己方
     private void HealPlayer(CardController effectCard, CardEffect effect)
     {
-        effectCard.player.Heal(effect.effectValue[0]);
+        int target = effect.effectValue.Length > 1 ? effect.effectValue[1] : 0; // 治疗对象：己方为0，敌方为1，双方为2
+        if (target == 0 || target == 2) effectCard.player.Heal(effect.effectValue[0]);
+        if (target == 1 || target == 2)
+            GM.Ins.BM.GetEnemyPlayer(effectCard.player.playerId).Heal(effect.effectValue[0]);
         FinishStep();
     }
 

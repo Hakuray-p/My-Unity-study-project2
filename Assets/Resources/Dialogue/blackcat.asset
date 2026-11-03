@@ -30,21 +30,6 @@ MonoBehaviour:
     text: "只是顺路来看看你。从昨天开始你就没合过眼吧，黑眼圈都要挂到嘴角了。"
   - speakerId: blackcat
     text: "……这是合理的执勤损耗，城律里没有犯困就可以撤岗的特例。请退到安全警戒线以外，谢谢。"
-  eventDialogue:
-  - speakerId: blackcat
-    text: "离开这里。这里的魔力共振已经达到阈值，不是外来参赛者该看的热闹。"
-  - speakerId: shizuku
-    text: "你的手在抖。刚才强行用罗盘压制回路，被反噬了吧？"
-  - speakerId: blackcat
-    text: "只是静电反应。城卫署的手册上没有因疲惫请求支援这一项。我能处理。"
-  - speakerId: shizuku
-    text: "‘我不确定’有这么难说出口吗？桥下的那张卡也是，这里的节点也是，你把所有责任都压在自己一个人头上。"
-  - speakerId: blackcat
-    text: "那也比寄希望于不可靠的外人强！如果失败，代价由我一个人承担！"
-  - speakerId: shizuku
-    text: "那就打一场。如果你输了，至少在节点排查完之前，允许我站在你旁边递工具。"
-  - speakerId: blackcat
-    text: "……狂妄的新人。你会为你的多管闲事后悔的。"
   normal:
   - speakerId: blackcat
     text: "来得正好——等等，你现在有空吗？"

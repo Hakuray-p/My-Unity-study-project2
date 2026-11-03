@@ -30,19 +30,6 @@ MonoBehaviour:
     text: "是刚才走得有点急。你一直坐在这里，肚子不饿吗？"
   - speakerId: kong
     text: "刚才有一只白色的鸟衔走了一块面包屑。看着它飞走，就不觉得饿了。不过……要是雫有多余的糖果，空也可以帮你分担一点点哦。"
-  eventDialogue:
-  - speakerId: kong
-    text: "今天早上，风从东南边吹过来，带着一点锈铁和旧纸张的味道。"
-  - speakerId: shizuku
-    text: "那是桥下地脉沉降的味道吧。空，整座城都在忙着开赛，你为什么总一个人坐在这里？"
-  - speakerId: kong
-    text: "因为桥底下很冷清啊。那张卡躺在石头缝里，水流每冲过一次，就在那里震动一次，像一直在敲门，却没有人去开。"
-  - speakerId: shizuku
-    text: "……所以你每天坐在这儿，是为了替它听外面的声音？"
-  - speakerId: kong
-    text: "要是有人能坐在这里，和我打一场很慢、很慢的牌，哪怕只是一小会儿，桥下的敲门声听起来就不会那么寂寞了吧。"
-  - speakerId: shizuku
-    text: "我今天上午没有比赛。你想打多慢，我都陪你。"
   normal:
   - speakerId: kong
     text: "你刚才在桥那边停了一下？"

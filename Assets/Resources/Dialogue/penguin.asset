@@ -30,19 +30,6 @@ MonoBehaviour:
     text: "我只是来确认一下分组名单有没有更新，你别一副马上要晕过去的表情。"
   - speakerId: penguin
     text: "名单！又是名单！我的脑细胞正在以每秒三万个的速度阵亡！请严格按照白纸黑字的章程行事，拜托了！"
-  eventDialogue:
-  - speakerId: penguin
-    text: "灾难！毁灭性的灾难！第一，四号台的石板开裂了三寸；第二，八号台的参赛者申请延后；第三——绯把五号台的计分板劈成了两半！"
-  - speakerId: shizuku
-    text: "冷静点。让四号台和八号台合并调换，把绯挪去最坚固的中央石台，这样不就刚好空出一个维修时间了吗？"
-  - speakerId: penguin
-    text: "这是外来人员的非官方提议，而且完全打乱了我原本的甲乙丙分类法……居然听起来意外地有道理？"
-  - speakerId: shizuku
-    text: "所以别在桌子上转圈了，笔给你，快点重批吧。"
-  - speakerId: penguin
-    text: "在采纳你的方案之前，必须进行秩序适应性压力测试！来对决！如果你还能按时完成展开，我就承认赛程表有效！"
-  - speakerId: shizuku
-    text: "……你只是想找个人宣泄加班的暴躁情绪吧？"
   normal:
   - speakerId: penguin
     text: "来参赛吗？先把卡组检查一遍，我给你留了准备时间。"
