@@ -29,6 +29,7 @@ public class TargetManager : MonoBehaviour
 
     private TargetPack _targetPack; // 已选中的目标
     private bool _callbackInvoked; // 回调是否已经触发过
+    private BattleManager Battle => GM.Ins.BM;
 
     // 筛选条件 
     //private Func<CardController, bool> filterCondition;
@@ -37,22 +38,17 @@ public class TargetManager : MonoBehaviour
         if (Time.timeScale == 0f) return;
         if (_isViewing)
         {
-            // 打开查看的那一下点击不算收起
-            if (Time.frameCount > _viewFrame &&
-                (Input.GetMouseButtonDown(0) && !GM.Ins.BM.Tutorial.BlocksPointer || Input.GetKeyDown(KeyCode.Escape)))
-            {
+            // 打开查看的那一下点击不算收起。Esc 始终可关，鼠标点击还要看教学是否拦指针。
+            bool pointerClose = Input.GetMouseButtonDown(0) && !Battle.Tutorial.BlocksPointer;
+            if (Time.frameCount > _viewFrame && (pointerClose || Input.GetKeyDown(KeyCode.Escape)))
                 CloseViewList();
-            }
             return;
         }
 
         if (_isSelecting)
         {
-            if (Input.GetMouseButtonDown(0) && !GM.Ins.BM.Tutorial.BlocksPointer)
-            {
-                // 射线检测卡牌
+            if (Input.GetMouseButtonDown(0) && !Battle.Tutorial.BlocksPointer)
                 CheckCard();
-            }
 
             Vector3 mousePos = Input.mousePosition;
             mousePos.z = 10f; // 距离摄像机的距离
@@ -115,9 +111,9 @@ public class TargetManager : MonoBehaviour
         _isViewing = false;
         ViewClosedFrame = Time.frameCount;
         SelectFinish(false);
-        GM.Ins.BM.EM.ResetCamera();
-        GM.Ins.BM.NoteAction();
-        GM.Ins.BM.Tutorial.GraveClosed();
+        Battle.EM.ResetCamera();
+        Battle.NoteAction();
+        Battle.Tutorial.GraveClosed();
     }
 
     // 射线选中一张候选卡，选够就收尾
@@ -130,7 +126,7 @@ public class TargetManager : MonoBehaviour
         {
             CardController card = hit.collider.GetComponent<CardController>();
             if (_targetCards.Contains(card) && !_targetPack.cards.Contains(card) &&
-                GM.Ins.BM.Tutorial.Allows(TutorialAction.SelectTarget, card))
+                Battle.Tutorial.Allows(TutorialAction.SelectTarget, card))
             {
                 _targetPack.cards.Add(card);
                 card.cardDisplay.ShowSpecial(false);
@@ -142,7 +138,7 @@ public class TargetManager : MonoBehaviour
                 SelectFinish(_finishShowBack);
                 _callbackInvoked = true;
                 _finishCallBack.Invoke(_targetPack);
-                GM.Ins.BM.Tutorial.ActionAccepted(TutorialAction.SelectTarget);
+                Battle.Tutorial.ActionAccepted(TutorialAction.SelectTarget);
             }
         }
     }
@@ -165,13 +161,7 @@ public class TargetManager : MonoBehaviour
         _restoreSelectedCards = restoreSelectedCards;
         if (effectPlayer is AIController ai)
         {
-            DOVirtual.DelayedCall(0.5f, () =>
-            {
-                if (_callbackInvoked) return;
-                SelectFinish(showBack, false);
-                _callbackInvoked = true;
-                finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, false));
-            });
+            ScheduleAiChoice(ai, targetCards, num, showBack, false, false, 0);
         }
         else
         {
@@ -211,13 +201,7 @@ public class TargetManager : MonoBehaviour
         _targetCards = targetCards;
         if (effectPlayer is AIController ai)
         {
-            DOVirtual.DelayedCall(0.5f, () =>
-            {
-                SelectFinish(true, false);
-                if (_callbackInvoked) return;
-                _callbackInvoked = true;
-                finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, enemyTarget, effectValue));
-            });
+            ScheduleAiChoice(ai, targetCards, num, true, false, enemyTarget, effectValue);
         }
         else
         {
@@ -235,6 +219,19 @@ public class TargetManager : MonoBehaviour
                 _finishCallBack.Invoke(_targetPack);
             }
         }
+    }
+
+    // 等一小会儿再让电脑对手选目标。已经选过就不再收尾，也不再回调。
+    private void ScheduleAiChoice(AIController ai, List<CardController> targetCards, int num, bool showBack, bool restoreParent, bool enemyTarget, int effectValue)
+    {
+        DOVirtual.DelayedCall(0.5f, () =>
+        {
+            if (_callbackInvoked) return;
+            SelectFinish(showBack, restoreParent);
+            _callbackInvoked = true;
+            if (_finishCallBack == null) return;
+            _finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, enemyTarget, effectValue));
+        });
     }
 }
 

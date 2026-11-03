@@ -125,15 +125,19 @@ public class AIController : PlayerController
         List<CardController> tempList = new List<CardController>(targetCards);
         for (int i = 0; i < selectCount; i++)
         {
-            CardController target = tempList[0];
-            foreach (CardController candidate in tempList)
+            int bestIndex = 0;
+            float bestScore = targetScore(tempList[0]);
+            for (int j = 1; j < tempList.Count; j++)
             {
-                if (targetScore(candidate) > targetScore(target))
-                    target = candidate;
+                float score = targetScore(tempList[j]);
+                if (score <= bestScore) continue;
+                bestIndex = j;
+                bestScore = score;
             }
 
-            autoTargetPack.cards.Add(target);
-            tempList.Remove(target);
+            CardController chosen = tempList[bestIndex];
+            autoTargetPack.cards.Add(chosen);
+            tempList.Remove(chosen);
         }
         return autoTargetPack;
     }

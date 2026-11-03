@@ -567,38 +567,38 @@ public sealed class ExperimentBattleSimulator
         var actor = state.players.Find(player => player.playerId == actorId);
         var enemy = state.players.Find(player => player.playerId != actorId);
         if (actor == null || enemy == null) return state;
-        if (actionType == UtilityAIActionType.Summon)
+        switch (actionType)
         {
-            var card = Summon(actor, cardInstanceId);
-            if (card != null)
-            {
+            case UtilityAIActionType.Summon:
+                ExperimentCardState summoned = Summon(actor, cardInstanceId);
+                if (summoned == null) break;
                 actor.summonCount++;
-                actor.resourceSpent += card.cost;
-                ApplyEffects(state, actor, enemy, card, TriggerType.Enter, targetInstanceId);
-            }
-        }
-        else if (actionType == UtilityAIActionType.CastSpell)
-        {
-            var card = CastSpell(actor, cardInstanceId);
-            if (card != null)
-            {
+                actor.resourceSpent += summoned.cost;
+                ApplyEffects(state, actor, enemy, summoned, TriggerType.Enter, targetInstanceId);
+                break;
+            case UtilityAIActionType.CastSpell:
+                ExperimentCardState spell = CastSpell(actor, cardInstanceId);
+                if (spell == null) break;
                 actor.spellCount++;
-                actor.resourceSpent += card.cost;
-                ApplyEffects(state, actor, enemy, card, TriggerType.None, targetInstanceId);
-            }
+                actor.resourceSpent += spell.cost;
+                ApplyEffects(state, actor, enemy, spell, TriggerType.None, targetInstanceId);
+                break;
+            case UtilityAIActionType.CastAbility:
+                ExperimentCardState ability = actor.field.Find(item => item.instanceId == cardInstanceId && item.ableCast && !item.silenced);
+                if (ability == null || !HasUsableEffects(ability, actor, enemy, TriggerType.Cast)) break;
+                ability.ableCast = false;
+                ApplyEffects(state, actor, enemy, ability, TriggerType.Cast, targetInstanceId);
+                break;
+            case UtilityAIActionType.AttackCard:
+                if (AttackCard(actor, enemy, cardInstanceId, targetInstanceId)) actor.attackCount++;
+                break;
+            case UtilityAIActionType.AttackPlayer:
+                if (AttackPlayer(actor, enemy, cardInstanceId)) actor.attackCount++;
+                break;
+            case UtilityAIActionType.EndTurn:
+                EndTurn(state, actor, enemy);
+                break;
         }
-        else if (actionType == UtilityAIActionType.CastAbility)
-        {
-            var card = actor.field.Find(item => item.instanceId == cardInstanceId && item.ableCast && !item.silenced);
-            if (card != null && HasUsableEffects(card, actor, enemy, TriggerType.Cast))
-            {
-                card.ableCast = false;
-                ApplyEffects(state, actor, enemy, card, TriggerType.Cast, targetInstanceId);
-            }
-        }
-        else if (actionType == UtilityAIActionType.AttackCard && AttackCard(actor, enemy, cardInstanceId, targetInstanceId)) actor.attackCount++;
-        else if (actionType == UtilityAIActionType.AttackPlayer && AttackPlayer(actor, enemy, cardInstanceId)) actor.attackCount++;
-        else if (actionType == UtilityAIActionType.EndTurn) EndTurn(state, actor, enemy);
         return state;
     }
 
@@ -731,9 +731,14 @@ public sealed class ExperimentBattleSimulator
         var attacker = actor.field.Find(item => item.instanceId == attackerId && item.ableAttack);
         var target = enemy.field.Find(item => item.instanceId == targetId);
         if (attacker == null || target == null) return false;
-        if (enemy.field.Exists(item => item.passiveType == PassiveType.Guard && item.health > 0 && !item.silenced))
-            if (target.passiveType != PassiveType.Guard || target.silenced) return false;
-        attacker.ableAttack = false; target.health -= attacker.attack; attacker.health -= target.attack; MoveDead(enemy, target, actor); MoveDead(actor, attacker, enemy);
+        bool guarded = enemy.field.Exists(item => item.passiveType == PassiveType.Guard && item.health > 0 && !item.silenced);
+        bool targetIsGuard = target.passiveType == PassiveType.Guard && !target.silenced;
+        if (guarded && !targetIsGuard) return false;
+        attacker.ableAttack = false;
+        target.health -= attacker.attack;
+        attacker.health -= target.attack;
+        MoveDead(enemy, target, actor);
+        MoveDead(actor, attacker, enemy);
         return true;
     }
 

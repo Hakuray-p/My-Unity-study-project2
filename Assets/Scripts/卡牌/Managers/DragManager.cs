@@ -14,30 +14,23 @@ public class DragManager : MonoBehaviour
 
     public int mainPlayerId; // 主玩家编号
 
+    private BattleManager Battle => GM.Ins.BM;
 
     void Update()
     {
         if (Time.timeScale == 0f) return;
-        if (Input.GetMouseButtonDown(0))
-        {
-            MouseDown();
-        }
-        if (isDragging && draggingCard != null)
-        {
-            DraggingCard();
-            if (Input.GetMouseButtonUp(0))
-            {
-                MouseUp();
-            }
-        }
+        if (Input.GetMouseButtonDown(0)) MouseDown();
+        if (!isDragging || draggingCard == null) return;
+        DraggingCard();
+        if (Input.GetMouseButtonUp(0)) MouseUp();
     }
 
     // 按下时判断点到的是墓地、手牌还是场上的卡牌
     void MouseDown()
     {
-        if (!GM.Ins.BM.IsSettled || GM.Ins.BM.Tutorial.BlocksPointer || GM.Ins.BM.TM.ViewClosedFrame == Time.frameCount) return;
+        if (!Battle.IsSettled || Battle.Tutorial.BlocksPointer || Battle.TM.ViewClosedFrame == Time.frameCount) return;
         // 正在选目标或查看列表时，这次按下交给 TargetManager 处理（从墓地选牌的流程也在这里）
-        if (GM.Ins.BM.TM.IsSelecting) return;
+        if (Battle.TM.IsSelecting) return;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit nearestHit = default; // 离相机最近的那个碰撞体
         bool hasHit = false;
@@ -70,7 +63,7 @@ public class DragManager : MonoBehaviour
         if (!hasHit) return;
         CardController card = nearestHit.collider.GetComponent<CardController>();
         if (card == null || !card.player.isMainPlayer) return;
-        if (!GM.Ins.BM.Tutorial.CanDrag(card)) return;
+        if (!Battle.Tutorial.CanDrag(card)) return;
 
         Vector3 mousePos = Input.mousePosition;
         mousePos.z = 10f; // 距离摄像机的距离
@@ -95,16 +88,16 @@ public class DragManager : MonoBehaviour
     // 打开某一方的墓地查看，说明文字写清楚这是谁的墓地
     private void ViewGrave(PlayerController owner)
     {
-        if (GM.Ins.BM.Tutorial.IsGuiding && !owner.isMainPlayer) return;
-        if (!GM.Ins.BM.Tutorial.Allows(TutorialAction.ViewGrave)) return;
+        if (Battle.Tutorial.IsGuiding && !owner.isMainPlayer) return;
+        if (!Battle.Tutorial.Allows(TutorialAction.ViewGrave)) return;
         string title = owner.isMainPlayer ? "我方墓地" : "对手的墓地";
-        GM.Ins.BM.TM.StartViewList(owner.graveCards, title + "\n" + viewHint);
-        GM.Ins.BM.Tutorial.ActionAccepted(TutorialAction.ViewGrave);
+        Battle.TM.StartViewList(owner.graveCards, title + "\n" + viewHint);
+        Battle.Tutorial.ActionAccepted(TutorialAction.ViewGrave);
     }
 
     void DraggingCard()
     {
-        if (GM.Ins.BM.EM.IsProcessingEffect) return;
+        if (Battle.EM.IsProcessingEffect) return;
 
         Vector3 mousePos = Input.mousePosition;
         mousePos.z = 10f; // 距离摄像机的距离
@@ -133,63 +126,58 @@ public class DragManager : MonoBehaviour
         isDragging = false;
         if (attackAimIcon != null) attackAimIcon.SetActive(false);
         if (releasedCard == null) return;
-        if (GM.Ins.BM.Tutorial.BlocksPointer || !GM.Ins.BM.IsSettled)
+        if (Battle.Tutorial.BlocksPointer || !Battle.IsSettled)
         {
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            Battle.GetMainPlayer.hands.RefreshCards();
             return;
         }
-        if (!GM.Ins.BM.GetMainPlayer.isInTurn)
+        if (!Battle.GetMainPlayer.isInTurn)
         {
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            Battle.GetMainPlayer.hands.RefreshCards();
             return;
         }
-        if (releasedCard.cardState == CardState.Hand) // 射线检测区域
+        if (releasedCard.cardState == CardState.Hand)
         {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
-            foreach (var hit in hits)
-            {
-                //Debug.Log(hit.collider.name);
-                if (hit.collider == null || hit.collider.gameObject == gameObject) continue;
-                FieldController target = hit.collider.GetComponent<FieldController>();
-                if (target != null && target.player == releasedCard.player)
-                {
-                    //Debug.Log("检测到召唤区域");
-                    if (releasedCard.cardData.cardType == CardType.MUMBER)
-                    {
-                        // 召唤判定
-                        if (GM.Ins.BM.CheckSummonCondition(releasedCard))
-                        {
-                            GM.Ins.BM.SummonCard(releasedCard);
-                            break;
-                        }
-                    }
-                    else if (releasedCard.cardData.cardType == CardType.SPELL)
-                    {
-                        // 发动判定
-                        if (GM.Ins.BM.CheckSpellCastCondition(releasedCard))
-                        {
-                            GM.Ins.BM.CastSpell(releasedCard);
-                            break;
-                        }
-                        else
-                        {
-                            Debug.Log("不符合发动条件");
-                        }
-                    }
-                }
-            }
-            GM.Ins.BM.GetMainPlayer.hands.RefreshCards();
+            PlayHandCard(releasedCard);
+            return;
         }
-        else if (releasedCard.cardState == CardState.Field)
+        if (releasedCard.cardState != CardState.Field) return;
+        if (TryAttack(releasedCard)) return;
+        // 松开时鼠标没挪动，算点选这张卡，发动它的一回合一次效果
+        if (Vector3.Distance(pressMousePos, Input.mousePosition) < clickDistance)
+            Battle.EM.TriggerCardEffect(TriggerType.Cast, releasedCard);
+    }
+
+    // 手牌落到自己的场上时召唤或施法，最后把手牌摆回去。
+    private void PlayHandCard(CardController card)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        foreach (RaycastHit hit in Physics.RaycastAll(ray, 100f))
         {
-            if (TryAttack(releasedCard)) return;
-            // 松开时鼠标没挪动，算点选这张卡，发动它的一回合一次效果
-            if (Vector3.Distance(pressMousePos, Input.mousePosition) < clickDistance)
-            {
-                GM.Ins.BM.EM.TriggerCardEffect(TriggerType.Cast, releasedCard);
-            }
+            if (hit.collider == null || hit.collider.gameObject == gameObject) continue;
+            FieldController field = hit.collider.GetComponent<FieldController>();
+            if (field == null || field.player != card.player) continue;
+            if (TryPlayOnOwnField(card)) break;
         }
+        Battle.GetMainPlayer.hands.RefreshCards();
+    }
+
+    // 角色卡检查召唤，法术卡检查发动。成功打出返回 true。
+    private bool TryPlayOnOwnField(CardController card)
+    {
+        if (card.cardData.cardType == CardType.MUMBER && Battle.CheckSummonCondition(card))
+        {
+            Battle.SummonCard(card);
+            return true;
+        }
+        if (card.cardData.cardType != CardType.SPELL) return false;
+        if (Battle.CheckSpellCastCondition(card))
+        {
+            Battle.CastSpell(card);
+            return true;
+        }
+        Debug.Log("不符合发动条件");
+        return false;
     }
 
     // 场上卡牌拖到目标上就开打，打出去了返回 true
@@ -198,32 +186,32 @@ public class DragManager : MonoBehaviour
         if (!attacker.ableAttack) return false;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
-        foreach (var hit in hits)
+        foreach (RaycastHit hit in hits)
         {
             if (hit.collider == null || hit.collider.gameObject == gameObject) continue;
-            CardController target = hit.collider.GetComponent<CardController>();
-            if (target != null)
-            {
-                // 攻击判定
-                if (target != attacker &&
-                    attacker.player != target.player &&
-                    GM.Ins.BM.IsAttackableTarget(target))
-                {
-                    GM.Ins.BM.AttackCard(attacker, target);
-                    return true;
-                }
-            }
-            else
-            {
-                PlayerController player = hit.collider.GetComponentInParent<PlayerController>();
-                if (player != null && player != attacker.player &&
-                    GM.Ins.BM.IsAttackablePlayer(player))
-                {
-                    GM.Ins.BM.AttackPlayer(attacker, player);
-                    return true;
-                }
-            }
+            if (TryAttackCard(attacker, hit.collider)) return true;
+            if (TryAttackPlayer(attacker, hit.collider)) return true;
         }
         return false;
+    }
+
+    // 碰到对方角色就攻击。碰到的是角色但打不了时，不再往下当成玩家。
+    private bool TryAttackCard(CardController attacker, Collider collider)
+    {
+        CardController target = collider.GetComponent<CardController>();
+        if (target == null || target == attacker || attacker.player == target.player) return false;
+        if (!Battle.IsAttackableTarget(target)) return false;
+        Battle.AttackCard(attacker, target);
+        return true;
+    }
+
+    // 没有碰到角色时，才判断是不是打到对方玩家。
+    private bool TryAttackPlayer(CardController attacker, Collider collider)
+    {
+        if (collider.GetComponent<CardController>() != null) return false;
+        PlayerController player = collider.GetComponentInParent<PlayerController>();
+        if (player == null || player == attacker.player || !Battle.IsAttackablePlayer(player)) return false;
+        Battle.AttackPlayer(attacker, player);
+        return true;
     }
 }
