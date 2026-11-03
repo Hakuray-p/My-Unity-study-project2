@@ -78,22 +78,16 @@ public partial class EffectManager : MonoBehaviour
 
     void Update()
     {
-        if (_effectQueue.Count > 0)
-        {
-            if (!_isProcessingEffect)
-            {
-                _effectTimer += Time.deltaTime;
-                if (_effectTimer >= _effectInterval)
-                {
-                    _effectTimer = 0f;
-                    TriggerNextEffect();
-                }
-            }
-        }
-        else
+        if (_effectQueue.Count == 0)
         {
             _effectTimer = _effectInterval;
+            return;
         }
+        if (_isProcessingEffect) return;
+        _effectTimer += Time.deltaTime;
+        if (_effectTimer < _effectInterval) return;
+        _effectTimer = 0f;
+        TriggerNextEffect();
     }
 
     // 回合开始和结束时点
@@ -263,6 +257,7 @@ public partial class EffectManager : MonoBehaviour
     // 抽牌
     private void Draw(CardController effectCard, CardEffect effect)
     {
+        if (!HasValues(effect, 1)) return;
         PlayerController player = effectCard.player;
         effect.Unpack(out int drawCount);
         battle.DrawCard(player, drawCount);
@@ -272,6 +267,7 @@ public partial class EffectManager : MonoBehaviour
     // 治疗博士
     private void HealPlayer(CardController effectCard, CardEffect effect)
     {
+        if (!HasValues(effect, 1)) return;
         effect.Unpack(out int healAmount);
         effectCard.player.Heal(healAmount);
         FinishStep();
@@ -280,8 +276,12 @@ public partial class EffectManager : MonoBehaviour
     // 给自己加攻防
     private void BuffSelf(CardController effectCard, CardEffect effect)
     {
-        if (effectCard == null) return;
-        if (effect.effectValue.Length <= 1) return;
+        if (effectCard == null)
+        {
+            EffectFinish();
+            return;
+        }
+        if (!HasValues(effect, 2)) return;
         effect.Unpack(out int addAtk, out int addHp);
 
         BuffCard(effectCard, addAtk, addHp);
@@ -291,7 +291,7 @@ public partial class EffectManager : MonoBehaviour
     // 对敌方全场造成伤害
     private void DamageAllEnemy(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 0) return;
+        if (!HasValues(effect, 1)) return;
         effect.Unpack(out int damage);
         PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId); // 敌方玩家
         List<CardController> targetCards = new();
@@ -307,7 +307,7 @@ public partial class EffectManager : MonoBehaviour
     // 对双方全场造成伤害
     private void DamageAll(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 0) return;
+        if (!HasValues(effect, 1)) return;
         effect.Unpack(out int damage);
         List<CardController> targetCards = new();
         foreach (var player in battle.players)
@@ -328,7 +328,7 @@ public partial class EffectManager : MonoBehaviour
     // 增加当前费用
     private void AddCost(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 0) return;
+        if (!HasValues(effect, 1)) return;
         PlayerController player = effectCard.player;
         effect.Unpack(out int addedCost);
         player.cost += addedCost;
@@ -339,7 +339,7 @@ public partial class EffectManager : MonoBehaviour
     // 提高费用上限
     private void AddCostMax(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 0) return;
+        if (!HasValues(effect, 1)) return;
         PlayerController player = effectCard.player;
         if (player.costMax < GameConst.costMax)
         {
@@ -353,7 +353,7 @@ public partial class EffectManager : MonoBehaviour
     // 给全体友军加攻防
     private void BuffAlliesAll(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 1) return;
+        if (!HasValues(effect, 2)) return;
         effect.Unpack(out int addAtk, out int addHp);
         PlayerController player = effectCard.player;
         List<CardController> targetCards = new();
@@ -369,31 +369,11 @@ public partial class EffectManager : MonoBehaviour
     // 随机打若干个敌人
     private void DealDamageToRandomEnemy(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 1) return;
+        if (!HasValues(effect, 2)) return;
         effect.Unpack(out int num, out int damage);
         PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId); // 敌方玩家
-        num = Math.Min(num, enemyPlayer.field.cards.Count);
-        var availableIndices = new List<int>();
-        for (int i = 0; i < enemyPlayer.field.cards.Count; i++)
-        {
-            availableIndices.Add(i);
-        }
-
-        // 随机选择不重复的索引
-        List<CardController> result = new();
-        for (int i = 0; i < num; i++)
-        {
-            int randomIndex = Random.Range(0, availableIndices.Count);
-            int selectedIndex = availableIndices[randomIndex];
-
-            result.Add(enemyPlayer.field.cards[selectedIndex]);
-            availableIndices.RemoveAt(randomIndex);
-        }
-
-        foreach (var target in result)
-        {
+        foreach (CardController target in TakeRandom(enemyPlayer.field.cards, num))
             target.TakeDamage(damage);
-        }
 
         FinishStep();
     }
@@ -401,31 +381,11 @@ public partial class EffectManager : MonoBehaviour
     // 随机治疗若干个友军
     private void HealRandomAllies(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 1) return;
+        if (!HasValues(effect, 2)) return;
         effect.Unpack(out int num, out int heal);
         PlayerController effectPlayer = effectCard.player; // 效果发动玩家
-        num = Math.Min(num, effectPlayer.field.cards.Count);
-        var availableIndices = new List<int>();
-        for (int i = 0; i < effectPlayer.field.cards.Count; i++)
-        {
-            availableIndices.Add(i);
-        }
-
-        // 随机选择不重复的索引
-        List<CardController> result = new();
-        for (int i = 0; i < num; i++)
-        {
-            int randomIndex = Random.Range(0, availableIndices.Count);
-            int selectedIndex = availableIndices[randomIndex];
-
-            result.Add(effectPlayer.field.cards[selectedIndex]);
-            availableIndices.RemoveAt(randomIndex);
-        }
-
-        foreach (var target in result)
-        {
+        foreach (CardController target in TakeRandom(effectPlayer.field.cards, num))
             target.Heal(heal);
-        }
 
         FinishStep();
     }
@@ -439,27 +399,11 @@ public partial class EffectManager : MonoBehaviour
     // 随机弃掉敌方若干张手牌
     private void DropEnemyHand(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 0) return;
+        if (!HasValues(effect, 1)) return;
         effect.Unpack(out int num);
         PlayerController enemyPlayer = battle.GetEnemyPlayer(effectCard.player.playerId); // 敌方玩家
-        // 随机选择一张敌方手牌，置入墓地
-        num = Math.Min(num, enemyPlayer.hands.handCards.Count);
-        var availableIndices = new List<int>();
-        for (int i = 0; i < enemyPlayer.hands.handCards.Count; i++)
-        {
-            availableIndices.Add(i);
-        }
-        // 随机选择不重复的索引
-        List<CardController> result = new();
-        for (int i = 0; i < num; i++)
-        {
-            int randomIndex = Random.Range(0, availableIndices.Count);
-            int selectedIndex = availableIndices[randomIndex];
-
-            result.Add(enemyPlayer.hands.handCards[selectedIndex]);
-            availableIndices.RemoveAt(randomIndex);
-        }
-        foreach (var target in result)
+        // 随机弃牌只按张数抽，不按牌面挑选。
+        foreach (var target in TakeRandom(enemyPlayer.hands.handCards, num))
         {
             enemyPlayer.hands.RemoveCard(target);
             enemyPlayer.graveCards.Add(target);
@@ -474,6 +418,33 @@ public partial class EffectManager : MonoBehaviour
 
     #endregion
 
+
+    // 参数不够时结束整张卡的效果，避免队列一直停在“处理中”。
+    private bool HasValues(CardEffect effect, int count)
+    {
+        if (effect != null && effect.effectValue != null && effect.effectValue.Length >= count) return true;
+        EffectFinish();
+        return false;
+    }
+
+    // 不放回地随机取若干张。空列表或数量为 0 时返回空结果。
+    private static List<CardController> TakeRandom(IList<CardController> source, int count)
+    {
+        var pool = new List<CardController>();
+        if (source != null)
+        {
+            for (int i = 0; i < source.Count; i++) pool.Add(source[i]);
+        }
+        var result = new List<CardController>();
+        int take = Math.Min(count, pool.Count);
+        for (int i = 0; i < take; i++)
+        {
+            int index = Random.Range(0, pool.Count);
+            result.Add(pool[index]);
+            pool.RemoveAt(index);
+        }
+        return result;
+    }
 
     // 当前效果处理完，接着跑这张卡的下一个效果
     private void FinishStep()
