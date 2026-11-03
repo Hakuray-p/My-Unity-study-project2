@@ -893,7 +893,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u51B2\u950B\u3002\\n\u9000\u573A\uFF1A\u52A01\u90E8\u7F72\u70B9\u4E0A\u9650"
+  m_text: "\u6548\u679C\u63CF\u8FF0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ad3aabb834ca84a8afd8021f75b556, type: 2}
   m_sharedMaterial: {fileID: 8467539277029784261, guid: 51ad3aabb834ca84a8afd8021f75b556,
@@ -976,7 +976,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9061526890468716770}
   m_Layer: 0
-  m_Name: numberLayout
+  m_Name: mumberLayout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1218,13 +1218,13 @@ MonoBehaviour:
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
   player: {fileID: 0}
-  numberAtk: 0
-  numberHp: 0
-  numberHpMax: 0
+  mumberAtk: 0
+  mumberHp: 0
+  mumberHpMax: 0
   ableAttack: 0
   cardState: 0
   cardDisplay: {fileID: 7660787245339574864}
-  isSilence: 0
+  isSlience: 0
 --- !u!114 &7660787245339574864
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1245,7 +1245,7 @@ MonoBehaviour:
   cardImage: {fileID: 3093003817120202378}
   back: {fileID: 7432343690985826003}
   front: {fileID: 8083030559472422939}
-  numberCardLayout: {fileID: 4253775955746559521}
+  mumberCardLayout: {fileID: 4253775955746559521}
   spellCardLayout: {fileID: 0}
   summonOutline: {fileID: 423099473992576225}
   atkOutline: {fileID: 453683220452504118}
@@ -2093,7 +2093,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u5FB7\u514B\u8428\u65AF"
+  m_text: "\u793A\u4F8B\u5361"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 51ad3aabb834ca84a8afd8021f75b556, type: 2}
   m_sharedMaterial: {fileID: 8467539277029784261, guid: 51ad3aabb834ca84a8afd8021f75b556,
