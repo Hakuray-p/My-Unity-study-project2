@@ -223,8 +223,8 @@ public partial class EffectManager : MonoBehaviour
         EffectFinish();
     }
 
-    // 检查这个效果的参数个数够不够
-    private bool HasRequiredParameters(CardEffect effect)
+    // 检查这个效果的参数个数够不够。效用 AI 用同一套规则，避免打出结算器会中途停掉的效果。
+    public bool HasRequiredParameters(CardEffect effect)
     {
         int count = effect.effectValue == null ? 0 : effect.effectValue.Length;
         switch (effect.effectType)

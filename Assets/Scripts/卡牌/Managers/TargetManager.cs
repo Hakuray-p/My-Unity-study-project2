@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 
-// 效果选目标时的交互，支持玩家点选和 AI 随机选
+// 效果选目标时的交互，玩家点选，电脑对手按效用挑分高的目标
 public class TargetManager : MonoBehaviour
 {
     private bool _isSelecting; // 正在选择目标中
@@ -176,13 +176,7 @@ public class TargetManager : MonoBehaviour
         _finishShowBack = showBack;
         if (effectPlayer is AIController ai)
         {
-            DOVirtual.DelayedCall(0.5f, () =>
-            {
-                if (_callbackInvoked) return;
-                SelectFinish(showBack);
-                _callbackInvoked = true;
-                finishCallBack.Invoke(ai.RandomSelect(targetCards, num));
-            });
+            ChooseForAi(ai, targetCards, num, showBack, false);
         }
         else
         {
@@ -212,7 +206,7 @@ public class TargetManager : MonoBehaviour
     /// <param name="finishCallBack">选择完成后的回调</param>
     public void StartSelectFieldCards(PlayerController effectPlayer
         , List<CardController> targetCards,
-        int num, UnityAction<TargetPack> finishCallBack)
+        int num, UnityAction<TargetPack> finishCallBack, bool weakestAlly = false)
     {
         if (targetCards == null) targetCards = new List<CardController>();
         if (finishCallBack == null) return;
@@ -221,13 +215,7 @@ public class TargetManager : MonoBehaviour
         _targetCards = targetCards;
         if (effectPlayer is AIController ai)
         {
-            DOVirtual.DelayedCall(0.5f, () =>
-            {
-                SelectFinish();
-                if (_callbackInvoked) return;
-                _callbackInvoked = true;
-                finishCallBack.Invoke(ai.RandomSelect(targetCards, num));
-            });
+            ChooseForAi(ai, targetCards, num, true, weakestAlly);
         }
         else
         {
@@ -245,6 +233,19 @@ public class TargetManager : MonoBehaviour
                 _finishCallBack.Invoke(_targetPack);
             }
         }
+    }
+
+    // 等一小会儿再让电脑对手选目标，选过一次就不再回调。
+    private void ChooseForAi(AIController ai, List<CardController> targetCards, int num, bool showBack, bool weakestAlly)
+    {
+        DOVirtual.DelayedCall(0.5f, () =>
+        {
+            if (_callbackInvoked) return;
+            SelectFinish(showBack);
+            _callbackInvoked = true;
+            if (_finishCallBack == null) return;
+            _finishCallBack.Invoke(ai.SelectBestTargets(targetCards, num, weakestAlly));
+        });
     }
 }
 

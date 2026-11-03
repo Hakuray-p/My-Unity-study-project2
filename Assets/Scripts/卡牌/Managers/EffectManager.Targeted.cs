@@ -206,7 +206,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, true);
     }
 
     /// <summary>
@@ -402,7 +402,7 @@ public partial class EffectManager
             }
 
             FinishStep();
-        });
+        }, true);
     }
 
     // 选一个血量不高于 2 的友军加攻防
