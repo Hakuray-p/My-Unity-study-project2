@@ -1285,7 +1285,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 4
-      effectValue: 02000000
+      effectValue: 0200000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}

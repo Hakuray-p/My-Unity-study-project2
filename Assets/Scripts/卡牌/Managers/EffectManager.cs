@@ -209,6 +209,7 @@ public partial class EffectManager : MonoBehaviour
         switch (effect.effectType)
         {
             case EffectType.BuffSelf:
+            case EffectType.BuffAlly:
             case EffectType.BuffAlliesAll:
             case EffectType.DealDamageToRandomEnemy:
             case EffectType.HeallRandomAllies:
