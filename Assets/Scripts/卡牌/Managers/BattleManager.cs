@@ -516,6 +516,12 @@ public class BattleManager : MonoBehaviour
         return players != null && players.Count > 1 ? players[1] : null;
     }
 
+    // 给电脑对手一份只读的公开局面。不重算战斗规则。
+    public AIBattleObservation Observe(PlayerController actor)
+    {
+        return AIBattleObservation.Capture(this, actor);
+    }
+
     /// <summary>
     /// 回合切换
     /// </summary>

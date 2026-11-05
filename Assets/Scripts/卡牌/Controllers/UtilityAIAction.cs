@@ -37,21 +37,20 @@ public sealed class UtilityAIDecisionLog
 }
 
 // 把当前局面收成一行字。对手手牌只记张数，不记牌名。
+// 张数来自 AIBattleObservation，这里只保留原来的日志格式。
 public static class BattleStateSummary
 {
     // 生成决策日志用的局面摘要。
     public static string Create(PlayerController player, PlayerController enemy)
     {
-        int handCount = player != null && player.hands != null ? player.hands.handCards.Count : 0;
-        int fieldCount = player != null && player.field != null && player.field.cards != null ? player.field.cards.Count : 0;
-        int deckCount = player != null && player.deckCards != null ? player.deckCards.Count : 0;
-        int graveCount = player != null && player.graveCards != null ? player.graveCards.Count : 0;
-        int enemyHandCount = enemy != null && enemy.hands != null ? enemy.hands.handCards.Count : 0;
-        int enemyFieldCount = enemy != null && enemy.field != null && enemy.field.cards != null ? enemy.field.cards.Count : 0;
-        int enemyHealth = enemy != null ? enemy.playerHealth : 0;
-        int health = player != null ? player.playerHealth : 0;
-        int cost = player != null ? player.cost : 0;
-        int costMax = player != null ? player.costMax : 0;
-        return $"hp={health};cost={cost}/{costMax};hand={handCount};deck={deckCount};field={fieldCount};grave={graveCount};enemyHp={enemyHealth};enemyField={enemyFieldCount};enemyHand={enemyHandCount}";
+        return AIBattleObservation.Capture(player, enemy).Summary;
+    }
+
+    // 按原来的字段顺序拼一行。观察缺失时各数都是 0。
+    public static string Format(AIBattleObservation view)
+    {
+        if (view == null)
+            return "hp=0;cost=0/0;hand=0;deck=0;field=0;grave=0;enemyHp=0;enemyField=0;enemyHand=0";
+        return $"hp={view.Health};cost={view.Cost}/{view.CostMax};hand={view.HandCount};deck={view.DeckCount};field={view.FieldCount};grave={view.GraveCount};enemyHp={view.EnemyHealth};enemyField={view.EnemyFieldCount};enemyHand={view.EnemyHandCount}";
     }
 }

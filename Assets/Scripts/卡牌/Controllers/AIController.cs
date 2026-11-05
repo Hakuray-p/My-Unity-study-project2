@@ -115,7 +115,7 @@ public class AIController : PlayerController
     {
         string cardName = action.card != null && action.card.cardData != null ? action.card.cardData.name : "无卡牌";
         string targetName = action.targetCard != null && action.targetCard.cardData != null ? action.targetCard.cardData.name : "无目标";
-        PlayerController enemy = battle.GetEnemyPlayer(playerId);
+        AIBattleObservation observation = battle.Observe(this);
         int seed = battle.LaunchContext != null ? battle.LaunchContext.randomSeed : 0;
         decisionLogs.Add(new UtilityAIDecisionLog
         {
@@ -126,7 +126,7 @@ public class AIController : PlayerController
             score = action.score,
             decisionMilliseconds = decisionMilliseconds,
             explanation = action.explanation,
-            stateBefore = BattleStateSummary.Create(this, enemy),
+            stateBefore = observation.Summary,
             randomSeed = seed
         });
         Debug.Log($"AI行动：回合对象{playerId}，类型{action.actionType}，卡牌{cardName}，目标{targetName}，评分{action.score:0.##}，依据{action.explanation}");

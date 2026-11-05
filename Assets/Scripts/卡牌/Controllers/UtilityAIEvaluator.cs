@@ -9,6 +9,7 @@ public sealed class UtilityAIEvaluator
     private BattleManager battle;
     private EffectManager effects;
     private AIController ai;
+    private AIBattleObservation observation; // 这一拍的公开局面，对手手牌只有张数
 
     // 用一份权重配置创建评估器。
     public UtilityAIEvaluator(UtilityAIProfile aiProfile)
@@ -25,18 +26,19 @@ public sealed class UtilityAIEvaluator
         UtilityAIAction best = EndTurn();
         if (actor == null || battleManager == null) return best;
 
-        if (actor.hands != null && actor.hands.handCards != null)
+        observation = battleManager.Observe(actor);
+        if (observation.HandCards != null)
         {
-            foreach (CardController handCard in actor.hands.handCards)
+            foreach (CardController handCard in observation.HandCards)
             {
                 if (handCard == null || handCard.cardData == null) continue;
                 ConsiderHandCard(best, handCard);
             }
         }
 
-        if (actor.field != null && actor.field.cards != null)
+        if (observation.FieldCards != null)
         {
-            foreach (CardController fieldCard in actor.field.cards)
+            foreach (CardController fieldCard in observation.FieldCards)
             {
                 if (fieldCard == null || fieldCard.cardData == null) continue;
                 ConsiderFieldCard(best, fieldCard);
@@ -112,8 +114,8 @@ public sealed class UtilityAIEvaluator
 
         if (!fieldCard.ableAttack) return;
         PlayerController enemy = battle.GetEnemyPlayer(ai.playerId);
-        if (enemy == null || enemy.field == null || enemy.field.cards == null) return;
-        foreach (CardController targetCard in enemy.field.cards)
+        if (enemy == null || observation == null || observation.EnemyFieldCards == null) return;
+        foreach (CardController targetCard in observation.EnemyFieldCards)
         {
             if (!battle.IsAttackableTarget(targetCard)) continue;
             Consider(best, new UtilityAIAction
@@ -292,9 +294,9 @@ public sealed class UtilityAIEvaluator
     // 打出这张牌之后，费用还够再打另一张，记一次连携。
     private float CurveCombo(CardController played)
     {
-        if (ai.hands == null || ai.hands.handCards == null || played.cardData == null) return 0f;
-        int remaining = ai.cost - played.cardData.cost;
-        foreach (CardController card in ai.hands.handCards)
+        if (observation == null || observation.HandCards == null || played.cardData == null) return 0f;
+        int remaining = observation.Cost - played.cardData.cost;
+        foreach (CardController card in observation.HandCards)
         {
             if (card == null || card == played || card.cardData == null) continue;
             if (card.cardData.cost <= remaining) return profile.comboWeight;
@@ -386,7 +388,7 @@ public sealed class UtilityAIEvaluator
     // 抽牌。牌库不够时，后面的抽牌会变成疲劳伤害。
     private float DrawScore(int drawCount)
     {
-        int deckCount = ai.deckCards != null ? ai.deckCards.Count : 0;
+        int deckCount = observation != null ? observation.DeckCount : 0;
         int fromDeck = Mathf.Min(drawCount, deckCount);
         float score = fromDeck * profile.resourceWeight * 3f;
         int fatigue = ai.fatigueLevel;
@@ -422,9 +424,9 @@ public sealed class UtilityAIEvaluator
     // 弃掉自己最不值钱的手牌。正在打出的那张已经不在手里。
     private float WeakestHandLoss(CardController excluded, int discardCount)
     {
-        if (discardCount <= 0 || ai.hands == null || ai.hands.handCards == null) return 0f;
+        if (discardCount <= 0 || observation == null || observation.HandCards == null) return 0f;
         var values = new List<float>();
-        foreach (CardController card in ai.hands.handCards)
+        foreach (CardController card in observation.HandCards)
         {
             if (card == null || card == excluded || card.cardData == null) continue;
             values.Add(PrintedValue(card));
@@ -691,12 +693,10 @@ public sealed class UtilityAIEvaluator
         return false;
     }
 
-    // 对手手牌张数。这里不访问每张牌的数据。
+    // 对手手牌张数。只向观察要张数，不读取牌面。
     private int EnemyHandCount()
     {
-        PlayerController enemy = battle.GetEnemyPlayer(ai.playerId);
-        if (enemy == null || enemy.hands == null || enemy.hands.handCards == null) return 0;
-        return enemy.hands.handCards.Count;
+        return observation != null ? observation.EnemyHandCount : 0;
     }
 
     // 对手场上的角色数量。
@@ -707,12 +707,12 @@ public sealed class UtilityAIEvaluator
         return count;
     }
 
-    // 对手场上的角色。
+    // 对手场上的角色。牌面来自公开观察，不含对手手牌。
     private IEnumerable<CardController> EnemyCards()
     {
-        PlayerController enemy = battle != null ? battle.GetEnemyPlayer(ai.playerId) : null;
-        if (enemy == null || enemy.field == null || enemy.field.cards == null) yield break;
-        foreach (CardController card in enemy.field.cards)
+        IReadOnlyList<CardController> cards = observation != null ? observation.EnemyFieldCards : null;
+        if (cards == null) yield break;
+        foreach (CardController card in cards)
         {
             if (card != null) yield return card;
         }
@@ -721,8 +721,9 @@ public sealed class UtilityAIEvaluator
     // 自己场上的角色。
     private IEnumerable<CardController> AllyCards()
     {
-        if (ai == null || ai.field == null || ai.field.cards == null) yield break;
-        foreach (CardController card in ai.field.cards)
+        IReadOnlyList<CardController> cards = observation != null ? observation.FieldCards : null;
+        if (cards == null) yield break;
+        foreach (CardController card in cards)
         {
             if (card != null) yield return card;
         }
@@ -779,16 +780,18 @@ public sealed class UtilityAIEvaluator
         return effect.effectValue[index];
     }
 
-    // 场上人数。
-    private static int Count(FieldController field)
+    // 场上人数。当前这一方用观察里的公开人数。
+    private int Count(FieldController field)
     {
+        if (observation != null && ai != null && field == ai.field) return observation.FieldCount;
         if (field == null || field.cards == null) return 0;
         return field.cards.Count;
     }
 
-    // 自己的手牌张数。
-    private static int HandCount(PlayerController player)
+    // 自己的手牌张数。当前这一方用观察里的张数，不另数一遍。
+    private int HandCount(PlayerController player)
     {
+        if (observation != null && player == ai) return observation.HandCount;
         if (player == null || player.hands == null || player.hands.handCards == null) return 0;
         return player.hands.handCards.Count;
     }
