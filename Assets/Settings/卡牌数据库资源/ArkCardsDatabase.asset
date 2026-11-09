@@ -297,8 +297,8 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 15
-      effectValue: feffffff
-      effectCondition: 0
+      effectValue: feffffff00000000
+      effectCondition: 4
     passiveType: 0
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
@@ -316,7 +316,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 9
-      effectValue: 00000000
+      effectValue: 0000000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -335,7 +335,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 9
-      effectValue: 02000000
+      effectValue: 0200000000000000
       effectCondition: 0
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -354,7 +354,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 31
-      effectValue: 01000000
+      effectValue: 0100000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -449,8 +449,8 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 13
-      effectValue: 02000000
-      effectCondition: 2
+      effectValue: 0200000002000000
+      effectCondition: 4
     passiveType: 0
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
@@ -563,7 +563,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 9
-      effectValue: 00000000
+      effectValue: 0000000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -677,8 +677,8 @@ MonoBehaviour:
     effects:
     - triggerType: 3
       effectType: 15
-      effectValue: fdffffff
-      effectCondition: 0
+      effectValue: fdffffff00000000
+      effectCondition: 4
     passiveType: 0
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
@@ -791,7 +791,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 9
-      effectValue: 01000000
+      effectValue: 0100000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -981,7 +981,7 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 9
-      effectValue: 00000000
+      effectValue: 0000000002000000
       effectCondition: 2
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -1000,8 +1000,8 @@ MonoBehaviour:
     effects:
     - triggerType: 0
       effectType: 15
-      effectValue: feffffff
-      effectCondition: -2
+      effectValue: fefffffffeffffff
+      effectCondition: 4
     passiveType: 0
     attackAudio: {fileID: 0}
     enterAudio: {fileID: 0}
@@ -1095,7 +1095,7 @@ MonoBehaviour:
     effects:
     - triggerType: 3
       effectType: 5
-      effectValue: 01000000
+      effectValue: 0100000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
@@ -1190,7 +1190,7 @@ MonoBehaviour:
     effects:
     - triggerType: 3
       effectType: 5
-      effectValue: 01000000
+      effectValue: 0100000001000000
       effectCondition: 1
     passiveType: 0
     attackAudio: {fileID: 0}
