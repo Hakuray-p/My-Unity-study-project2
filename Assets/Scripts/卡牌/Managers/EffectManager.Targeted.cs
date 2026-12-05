@@ -284,7 +284,11 @@ public partial class EffectManager
     // 选一个友军加攻防
     private void BuffAlly(CardController effectCard, CardEffect effect)
     {
-        if (effect.effectValue.Length <= 1) return;
+        if (effect.effectValue == null || effect.effectValue.Length <= 1)
+        {
+            EffectFinish();
+            return;
+        }
         _isProcessingEffect = true;
         int addAtk = effect.effectValue[0];
         int addHp = effect.effectValue[1];
